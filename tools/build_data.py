@@ -1,0 +1,133 @@
+"""Turn data/korean-data.xlsx into app/js/data.js.
+
+Usage:  python tools/build_data.py      (needs: pip install openpyxl)
+"""
+import json
+import re
+import sys
+from pathlib import Path
+
+from openpyxl import load_workbook
+
+ROOT = Path(__file__).resolve().parent.parent
+SOURCE = ROOT / "data" / "korean-data.xlsx"
+TARGET = ROOT / "app" / "js" / "data.js"
+IGNORED = {"how to use"}
+RESERVED = {"counters", "counting-things", "bigger-numbers"}
+
+errors = []
+
+
+def text(value):
+    if value is None:
+        return ""
+    if isinstance(value, float) and value.is_integer():
+        value = int(value)
+    if isinstance(value, int):
+        return f"{value:,}"
+    return str(value).strip()
+
+
+def rows(ws, required):
+    """Yield (row number, {heading: value}) for each non-empty row."""
+    data = ws.iter_rows(values_only=True)
+    heads = [text(h).lower() for h in next(data, [])]
+    missing = [h for h in required if h not in heads]
+    if missing:
+        errors.append(f"{ws.title}: missing column(s): {', '.join(missing)}")
+        return
+    for number, values in enumerate(data, 2):
+        if all(text(v) == "" for v in values):
+            continue
+        row = {h: v for h, v in zip(heads, values) if h}
+        blank = [h for h in required if text(row[h]) == ""]
+        if blank:
+            errors.append(f"{ws.title} row {number}: {', '.join(blank)} is blank")
+            continue
+        yield number, row
+
+
+def read_words(ws):
+    words, seen = [], set()
+    for number, row in rows(ws, ["korean", "english"]):
+        word = {
+            "ko": text(row["korean"]),
+            "en": text(row["english"]),
+            "rom": text(row.get("romanization")),
+            "hint": text(row.get("hint")),
+            "accept": [a.strip() for a in text(row.get("also accept")).split(",") if a.strip()],
+        }
+        key = (word["ko"], word["en"])
+        if key in seen:
+            errors.append(f"{ws.title} row {number}: {word['ko']} / {word['en']} is listed twice")
+        seen.add(key)
+        words.append(word)
+    return words
+
+
+def read_counters(ws):
+    counters, seen = [], set()
+    required = ["counter", "meaning", "numbers", "one", "many", "min", "max"]
+    for number, row in rows(ws, required):
+        where = f"{ws.title} row {number}"
+        system = text(row["numbers"]).lower()
+        if system not in ("native", "sino"):
+            errors.append(f"{where}: Numbers must be native or sino, not {system!r}")
+        try:
+            low, high, step = (int(row["min"]), int(row["max"]), int(row.get("step") or 1))
+        except (TypeError, ValueError):
+            errors.append(f"{where}: Min, Max and Step must be whole numbers")
+            continue
+        limit = 99 if system == "native" else 99_999_999
+        if not (1 <= low <= high <= limit) or step < 1:
+            errors.append(f"{where}: needs 1 <= Min <= Max <= {limit:,} and Step of at least 1")
+        one, many = text(row["one"]), text(row["many"])
+        if "{n}" not in one or "{n}" not in many:
+            errors.append(f"{where}: One and Many must both contain {{n}}")
+        key = (text(row["counter"]), text(row["meaning"]))
+        if key in seen:
+            errors.append(f"{where}: {key[0]} / {key[1]} is listed twice")
+        seen.add(key)
+        counters.append({
+            "ko": key[0], "en": key[1], "rom": text(row.get("romanization")),
+            "system": system, "one": one, "many": many,
+            "min": low, "max": high, "step": step,
+            "picture": text(row.get("picture")), "hint": text(row.get("hint")),
+        })
+    return counters
+
+
+def main():
+    try:
+        book = load_workbook(SOURCE, data_only=True)
+    except FileNotFoundError:
+        sys.exit(f"Can't find {SOURCE}")
+    decks, counters = [], []
+    for ws in book.worksheets:
+        name = ws.title.strip()
+        if name.lower() in IGNORED:
+            continue
+        if name.lower() == "counters":
+            counters = read_counters(ws)
+            continue
+        slug = re.sub(r"[^\w]+", "-", name.lower()).strip("-")
+        if slug in RESERVED:
+            errors.append(f"{name}: the app already uses this deck name, so rename the sheet")
+        words = read_words(ws)
+        if words:
+            decks.append({"id": slug, "name": name, "words": words})
+    if not decks:
+        errors.append("No word sheets found")
+    if errors:
+        sys.exit("Nothing was written. Fix these in the workbook:\n  " + "\n  ".join(errors))
+    payload = json.dumps({"decks": decks, "counters": counters}, ensure_ascii=False, indent=1)
+    TARGET.write_text(
+        "// Generated from data/korean-data.xlsx by tools/build_data.py. Don't edit by hand.\n"
+        f"globalThis.KOREAN_DATA = {payload};\n", encoding="utf-8")
+    for deck in decks:
+        print(f"{deck['name']}: {len(deck['words'])} words")
+    print(f"Counters: {len(counters)}\nWrote {TARGET.relative_to(ROOT)}")
+
+
+if __name__ == "__main__":
+    main()
