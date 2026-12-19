@@ -7,8 +7,8 @@ const { Questions: Q, Korean: K } = globalThis;
 
 test('every source gives clean questions with exactly one right answer', () => {
   for (const d of Q.decks) for (const s of d.sources) for (let i = 0; i < 60; i++) {
-    for (const mode of ['quiz', 'listen']) {
-      const q = Q.question(s, 'mixed', mode);
+    for (const dir of ['ko-en', 'en-ko']) {
+      const q = Q.question(s, dir);
       const texts = q.options.map(o => o.text);
       assert.equal(texts.length, q.kind === 'system' ? 2 : 4, s.id);
       assert.equal(new Set(texts).size, texts.length, `${s.id}: ${texts}`);

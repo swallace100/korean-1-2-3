@@ -11,7 +11,7 @@
   const FRESH = () => ({
     boxes: {}, xp: 0, streak: 0, lastDay: '', best: {},
     decks: Q.decks.slice(0, 2).map(d => d.id),
-    set: { rom: true, speak: true, length: 10, dir: 'mixed' },
+    set: { rom: true, length: 10, dir: 'mixed' },
   });
   const save = (() => {
     const s = FRESH();
@@ -35,25 +35,6 @@
     store();
   }
 
-  /* ---------- Speech ---------- */
-  const synth = window.speechSynthesis;
-  let voice = null;
-  function findVoice() {
-    voice = synth?.getVoices().find(v => /^ko\b/i.test(v.lang.replace('_', '-'))) || null;
-    app.classList.toggle('mute', !voice);
-    const b = $('[data-mode=listen]');
-    if (b) modeState(b);
-  }
-  function say(text) {
-    if (!voice) return;
-    synth.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.voice = voice; u.lang = 'ko-KR'; u.rate = .85;
-    synth.speak(u);
-  }
-  const sayButton = text => `<button class="say" type="button" data-say="${esc(text)}" aria-label="Hear it"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9Z" fill="currentColor"/><path d="M16 8.5q3 3.5 0 7M18.6 5.5q5.4 6.5 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>`;
-  document.addEventListener('click', e => { const b = e.target.closest('[data-say]'); if (b) say(b.dataset.say); });
-
   /* ---------- Screens ---------- */
   let stop = null; // ends timers and key handlers of the screen being left
   function show(html) {
@@ -65,8 +46,8 @@
     if (!history.state?.away) history.pushState({ away: true }, '');
     screen();
   }
-  const leave = () => { synth?.cancel(); if (history.state?.away) history.back(); else home(); };
-  addEventListener('popstate', () => { synth?.cancel(); home(); });
+  const leave = () => { if (history.state?.away) history.back(); else home(); };
+  addEventListener('popstate', home);
   function keys(handler) {
     const h = e => { if (!dialog.open && !e.ctrlKey && !e.metaKey && !e.altKey) handler(e); };
     document.addEventListener('keydown', h);
@@ -79,22 +60,15 @@
     { id: 'quiz', name: 'Quiz', text: 'Pick the right answer from four.' },
     { id: 'build', name: 'Build it', text: 'Put Korean syllables in order.' },
     { id: 'type', name: 'Type it', text: 'Type the Korean, in Hangul or in English letters.' },
-    { id: 'listen', name: 'Listening', text: 'Hear it, then pick what it means.' },
     { id: 'match', name: 'Matching', text: 'Pair up Korean and English against the clock.' },
     { id: 'speed', name: 'Speed round', text: '60 seconds. Right answers in a row score more.' },
   ];
-  const START = { cards, quiz: () => round('quiz'), build: () => round('build'), type: () => round('type'), listen: () => round('listen'), match, speed };
+  const START = { cards, quiz: () => round('quiz'), build: () => round('build'), type: () => round('type'), match, speed };
 
   const learned = d => d.sources.filter(s => (save.boxes[s.id] ?? 0) >= LEARNED).length;
   const active = () => Q.decks.filter(d => save.decks.includes(d.id)).flatMap(d => d.sources);
   const bestText = id => id === 'speed' && save.best.speed ? `Best: ${save.best.speed} points`
     : id === 'match' && save.best.match ? `Best: ${save.best.match.toFixed(1)} s` : '';
-
-  function modeState(b) {
-    const listen = b.dataset.mode === 'listen', noVoice = listen && !voice;
-    b.disabled = !save.decks.length || noVoice;
-    if (listen) $('small', b).textContent = noVoice ? 'Needs a Korean voice, which this browser or device doesn’t have.' : MODES.find(m => m.id === 'listen').text;
-  }
 
   function home() {
     show(`
@@ -122,7 +96,7 @@
     </section>`);
     const sync = () => {
       $$('.deck').forEach(b => b.setAttribute('aria-pressed', save.decks.includes(b.dataset.deck)));
-      $$('.mode').forEach(modeState);
+      $$('.mode').forEach(b => { b.disabled = !save.decks.length; });
       $('#all').textContent = save.decks.length === Q.decks.length ? 'Clear all' : 'Select all';
       $('#need').textContent = save.decks.length ? '' : 'Pick at least one set of cards to play.';
     };
@@ -144,8 +118,6 @@
       `<label><input type="radio" name="${name}" value="${v}"${String(s[name]) === String(v) ? ' checked' : ''}><span>${t}</span></label>`).join('')}</div></fieldset>`;
     dialog.innerHTML = `<form method="dialog"><h2 id="settings-title">Settings</h2>
       <label class="check"><input type="checkbox" name="rom"${s.rom ? ' checked' : ''}> Show romanization</label>
-      <label class="check"><input type="checkbox" name="speak"${s.speak ? ' checked' : ''}> Say answers out loud</label>
-      ${voice ? '' : '<p class="note">No Korean voice was found. Add Korean to your device’s text-to-speech voices, or try Microsoft Edge.</p>'}
       ${radios('length', 'Questions in a round', [[5, 5], [10, 10], [20, 20]])}
       ${radios('dir', 'Question direction', [['mixed', 'Mixed'], ['ko-en', 'Korean first'], ['en-ko', 'English first']])}
       <div class="row"><button class="btn solid">Done</button><button class="link" type="button" id="reset">Erase progress</button></div></form>`;
@@ -195,7 +167,7 @@
     show(`<section class="play done"><div class="card">${art(active()[0]?.deck)}</div><h1 tabindex="-1">${title}</h1>
       ${lines.map(l => `<p>${l}</p>`).join('')}
       <div class="row"><button class="btn solid" id="again">Play again</button>${seen.size ? '<button class="btn" id="fix">Practice the ones you missed</button>' : ''}<button class="btn" id="quit">All games</button></div>
-      ${seen.size ? `<h2>Worth another look</h2><ul class="list">${[...seen.values()].map(i => `<li>${sayButton(i.ko)}<b lang="ko">${esc(i.ko)}</b><span>${esc(i.en)}<small>${esc(i.rom)}</small></span></li>`).join('')}</ul>` : ''}</section>`);
+      ${seen.size ? `<h2>Worth another look</h2><ul class="list">${[...seen.values()].map(i => `<li><b lang="ko">${esc(i.ko)}</b><span>${esc(i.en)}<small>${esc(i.rom)}</small></span></li>`).join('')}</ul>` : ''}</section>`);
     $('h1').focus({ preventScroll: true });
     $('#quit').onclick = leave;
     $('#again').onclick = again;
@@ -206,7 +178,7 @@
     }
   }
 
-  /* ---------- Quiz, Build it, Type it, Listening ---------- */
+  /* ---------- Quiz, Build it, Type it ---------- */
   function round(mode, sources = active(), length = save.set.length) {
     const queue = Q.choose(sources, length, save.boxes).map(source => ({ source, retry: false }));
     const missed = [];
@@ -242,21 +214,18 @@
         setProgress(done / length);
         $('#feedback').className = right ? 'right' : 'wrong';
         $('#feedback').innerHTML = `<div><b>${right ? 'Correct' : 'Not quite'}</b>${note}
-          <p><span lang="ko">${esc(item.ko)}</span> <small>${esc(item.rom)}</small> ${sayButton(item.ko)}<br>${esc(item.en)}</p>${item.hint ? `<p>${esc(item.hint)}</p>` : ''}</div><button class="btn solid" id="next">Continue</button>`;
+          <p><span lang="ko">${esc(item.ko)}</span> <small>${esc(item.rom)}</small><br>${esc(item.en)}</p>${item.hint ? `<p>${esc(item.hint)}</p>` : ''}</div><button class="btn solid" id="next">Continue</button>`;
         next = ask;
         $('#next').onclick = ask;
         $('#next').focus({ preventScroll: true });
         $('#feedback').scrollIntoView({ block: 'nearest' });
-        if (save.set.speak) say(item.ko);
       };
 
-      if (mode === 'quiz' || mode === 'listen') {
-        const q = Q.question(turn.source, save.set.dir, mode);
-        $('#stage').innerHTML = `<div class="prompt">${mode === 'listen'
-          ? `<p class="ask">What do you hear?</p><span class="loud">${sayButton(q.item.ko)}</span>` : promptFor(q)}</div>${optionList(q)}`;
+      if (mode === 'quiz') {
+        const q = Q.question(turn.source, save.set.dir);
+        $('#stage').innerHTML = `<div class="prompt">${promptFor(q)}</div>${optionList(q)}`;
         answer = n => { markOptions(q, n); finish(q.options[n].right, q.item); };
         $$('.option').forEach((b, n) => b.onclick = () => answer?.(n));
-        if (mode === 'listen') say(q.item.ko);
         return;
       }
 
@@ -319,7 +288,6 @@
         (flipped ? (i.hint ? `<span class="sub">${esc(i.hint)}</span>` : '') : '<span class="sub">Tap to flip</span>');
       $('#flash').classList.toggle('flipped', flipped);
       $$('#judge button').forEach(b => b.disabled = !flipped);
-      if (showKo && save.set.speak) say(i.ko);
     }
     function deal() {
       if (!queue.length) {
@@ -382,7 +350,6 @@
       $('.match').innerHTML = `<div>${column('ko')}</div><div>${column('en')}</div>`;
       $$('.pair').forEach(b => b.onclick = () => {
         const item = items[b.dataset.n];
-        if (b.dataset.side === 'ko' && save.set.speak) say(item.ko);
         if (picked === b) { b.setAttribute('aria-pressed', false); picked = null; return; }
         if (!picked || picked.dataset.side === b.dataset.side) {
           picked?.setAttribute('aria-pressed', false);
@@ -428,7 +395,7 @@
     }
     function ask() {
       if (!queue.length) queue = Q.choose(sources, 20, save.boxes);
-      q = Q.question(queue.shift(), save.set.dir, 'speed'); locked = false;
+      q = Q.question(queue.shift(), save.set.dir); locked = false;
       $('#stage').innerHTML = `<div class="prompt">${promptFor(q)}</div>${optionList(q)}`;
       $$('.option').forEach((b, n) => b.onclick = () => answer(n));
     }
@@ -448,7 +415,7 @@
 
   /* ---------- Word list ---------- */
   function words() {
-    const row = i => `<li>${sayButton(i.ko)}<b lang="ko">${esc(i.ko)}</b><span>${esc(i.en)}${i.system ? ` (${i.system === 'native' ? 'native' : 'Sino-Korean'} numbers)` : ''}<small>${esc(i.rom)}</small>${i.hint ? `<small>${esc(i.hint)}</small>` : ''}</span></li>`;
+    const row = i => `<li><b lang="ko">${esc(i.ko)}</b><span>${esc(i.en)}${i.system ? ` (${i.system === 'native' ? 'native' : 'Sino-Korean'} numbers)` : ''}<small>${esc(i.rom)}</small>${i.hint ? `<small>${esc(i.hint)}</small>` : ''}</span></li>`;
     show(`<section class="play wide"><div class="top"><button class="btn" id="quit">Back</button></div><h1>Word list</h1>
       <div class="tips"><div><h2>Two sets of numbers</h2><p>Korean uses <b>native</b> numbers (하나, 둘, 셋) for things, people, ages and hours, and <b>Sino-Korean</b> numbers (일, 이, 삼) for dates, minutes, money and floors.</p></div>
       <div><h2>Short forms before a counter</h2><p lang="ko">하나 → 한, 둘 → 두, 셋 → 세, 넷 → 네, 스물 → 스무</p><p>So one book is 책 한 권, and three people is 세 명.</p></div></div>
@@ -456,7 +423,6 @@
     $('#quit').onclick = leave;
   }
 
-  if (synth) { findVoice(); synth.addEventListener?.('voiceschanged', findVoice); } else app.classList.add('mute');
   if (history.state?.away) history.replaceState(null, '');
   home();
 })();

@@ -111,12 +111,12 @@ globalThis.Questions = (() => {
     return shuffle([...taken.values()]);
   }
 
-  function question(source, direction = 'mixed', mode = 'quiz') {
+  function question(source, direction = 'mixed') {
     const item = source.make();
-    if (item.system && mode !== 'listen' && Math.random() < .4) {
+    if (item.system && Math.random() < .4) {
       return { item, kind: 'system', options: Object.entries(SYSTEM).map(([k, text]) => ({ text, right: k === item.system })) };
     }
-    const dir = mode === 'listen' ? 'ko-en' : direction === 'mixed' ? pick(['ko-en', 'en-ko']) : direction;
+    const dir = direction === 'mixed' ? pick(['ko-en', 'en-ko']) : direction;
     return { item, kind: dir, options: options(item, dir === 'ko-en' ? 'en' : 'ko') };
   }
 

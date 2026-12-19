@@ -91,11 +91,6 @@ kbd{font:inherit;font-size:14px;color:var(--soft)}
 #feedback.right>div>b{color:var(--good)}
 #feedback.wrong>div>b{color:var(--bad)}
 #feedback [lang]{font-weight:700;font-size:20px}
-.say{width:44px;height:44px;padding:11px;border:0;border-radius:50%;background:none;vertical-align:middle;flex:none}
-.say svg{display:block;width:100%}
-.say:hover{background:#8883}
-.mute .say{display:none}
-.loud .say{width:110px;height:110px;padding:26px;background:#17120f;color:#fff}
 .typing{margin-top:18px}
 .typing label{font-weight:700}
 .typing .row{margin-top:6px;flex-wrap:nowrap}
