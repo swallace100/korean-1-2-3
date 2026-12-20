@@ -20,6 +20,7 @@ test('everything in the workbook has Japanese', () => {
       assert.ok(w.hintJa || !/[a-z]{2}/i.test(w.hint), `${d.name}: ${w.ko} hint`);
     }
   }
+  for (const d of D.decks) for (const w of d.words) for (const s of w.sentences || []) assert.ok(s.ja, s.ko);
   for (const c of D.counters) assert.ok(c.ja && c.phraseJa && (c.hintJa || !c.hint), `${c.ko} / ${c.en}`);
 });
 
@@ -28,5 +29,9 @@ test('no English reaches a Japanese player', () => {
     const q = Q.question(s, dir);
     const seen = [d.name, q.item.deckName, q.item.mean, q.item.hint, ...q.options.map(o => o.text)].join(' ');
     assert.ok(!/[a-z]{2}/i.test(seen), seen);
+  }
+  for (const d of Q.decks) for (const s of d.fill || []) {
+    const { mean, hint } = s.make();
+    assert.ok(!/[a-z]{2}/i.test(mean + hint), mean + hint);
   }
 });

@@ -12,7 +12,7 @@ from openpyxl import load_workbook
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "data" / "korean-data.xlsx"
 TARGET = ROOT / "app" / "js" / "data.js"
-IGNORED = {"how to use", "deck names"}
+IGNORED = {"how to use", "deck names", "topik 1 sentences"}
 RESERVED = {"counters", "counting-things", "bigger-numbers"}
 
 errors = []
@@ -47,18 +47,85 @@ def rows(ws, required):
         yield number, row
 
 
+def listed(value):
+    return [part.strip() for part in text(value).split(",") if part.strip()]
+
+
+def read_sentence(row, where):
+    """An example sentence with {braces} around the part to hide."""
+    ko, wrong = text(row["example"]), listed(row.get("wrong answers"))
+    hidden = re.findall(r"\{([^{}]+)\}", ko)
+    if len(hidden) != 1 or ko.count("{") != 1 or ko.count("}") != 1:
+        errors.append(f"{where}: Example needs {{braces}} around exactly one part")
+    elif hidden[0] in wrong:
+        errors.append(f"{where}: {hidden[0]} is both the answer and a wrong answer")
+    if len(set(wrong)) != len(wrong):
+        errors.append(f"{where}: a wrong answer is listed twice")
+    return {"ko": ko, "en": text(row["example english"]), "ja": text(row.get("example japanese")), "wrong": wrong}
+
+
+def read_topik_words(ws, names):
+    """One deck for each name in the Set column."""
+    decks, seen = {}, {}
+    for number, row in rows(ws, ["set", "korean", "english", "example", "example english"]):
+        where = f"{ws.title} row {number}"
+        name = text(row["set"])
+        deck = decks.setdefault(name, {
+            "id": "topik1-" + re.sub(r"[^\w]+", "-", name.lower()).strip("-"), "name": name,
+            "ja": names.get(name.lower(), ""), "group": "topik", "words": []})
+        word = read_word(row)
+        key = (word["ko"], word["en"])
+        if key in seen:
+            errors.append(f"{where}: {key[0]} / {key[1]} is already in row {seen[key]}")
+        seen[key] = number
+        word["sentences"] = [read_sentence(row, where)]
+        deck["words"].append(word)
+    for deck in decks.values():
+        if len({w["sentences"][0]["ko"].partition("{")[2].partition("}")[0] for w in deck["words"]}) < 4:
+            errors.append(f"{ws.title}: the set {deck['name']} needs at least 4 words with different answers")
+    return list(decks.values())
+
+
+def read_topik_grammar(ws, book, names):
+    patterns = read_words(ws)
+    by_name = {p["ko"]: p for p in patterns}
+    for p in patterns:
+        p["sentences"] = []
+    for sheet in book.worksheets:
+        if sheet.title.strip().lower() != "topik 1 sentences":
+            continue
+        for number, row in rows(sheet, ["pattern", "example", "example english", "wrong answers"]):
+            where, pattern = f"{sheet.title} row {number}", text(row["pattern"])
+            sentence = read_sentence(row, where)
+            if len(sentence["wrong"]) < 2:
+                errors.append(f"{where}: give at least two wrong answers")
+            if pattern in by_name:
+                by_name[pattern]["sentences"].append(sentence)
+            else:
+                errors.append(f"{where}: {pattern} isn't in {ws.title}")
+    for p in patterns:
+        if not p["sentences"]:
+            errors.append(f"{ws.title}: {p['ko']} has no sentences")
+    return {"id": "topik1-grammar", "name": "Grammar", "ja": names.get(ws.title.strip().lower(), ""),
+            "group": "topik", "grammar": True, "words": patterns}
+
+
+def read_word(row):
+    return {
+        "ko": text(row["korean"]),
+        "en": text(row["english"]),
+        "rom": text(row.get("romanization")),
+        "hint": text(row.get("hint")),
+        "ja": text(row.get("japanese")),
+        "hintJa": text(row.get("japanese hint")),
+        "accept": listed(row.get("also accept")),
+    }
+
+
 def read_words(ws):
     words, seen = [], set()
     for number, row in rows(ws, ["korean", "english"]):
-        word = {
-            "ko": text(row["korean"]),
-            "en": text(row["english"]),
-            "rom": text(row.get("romanization")),
-            "hint": text(row.get("hint")),
-            "ja": text(row.get("japanese")),
-            "hintJa": text(row.get("japanese hint")),
-            "accept": [a.strip() for a in text(row.get("also accept")).split(",") if a.strip()],
-        }
+        word = read_word(row)
         key = (word["ko"], word["en"])
         if key in seen:
             errors.append(f"{ws.title} row {number}: {word['ko']} / {word['en']} is listed twice")
@@ -124,6 +191,12 @@ def main():
             continue
         if name.lower() == "counters":
             counters = read_counters(ws)
+            continue
+        if name.lower() == "topik 1 words":
+            decks += read_topik_words(ws, names)
+            continue
+        if name.lower() == "topik 1 grammar":
+            decks.append(read_topik_grammar(ws, book, names))
             continue
         slug = re.sub(r"[^\w]+", "-", name.lower()).strip("-")
         if slug in RESERVED:

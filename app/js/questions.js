@@ -46,12 +46,40 @@ globalThis.Questions = (() => {
     };
   }
 
+  // Example sentences mark the part to hide with braces: 커피{를} 마셔요.
+  const whole = s => s.ko.replace(/[{}]/g, '');
+  const said = s => (code === 'ja' && s.ja) || s.en;
+  const hidden = s => /\{(.+)\}/.exec(s.ko)[1];
+  const example = w => w.sentences && { example: { ko: whole(w.sentences[0]), mean: said(w.sentences[0]) } };
+
+  // Fill in the blank. Wrong answers come from the sentence, or from the rest of its set.
+  // It shares its id with the word or pattern, so practice here counts towards it.
+  function blanks(d, deckName) {
+    const answers = d.words.flatMap(w => w.sentences || []).map(hidden);
+    return d.words.flatMap(w => (w.sentences || []).map(s => {
+      const id = `${d.id}|${w.ko}|${w.en}`, answer = hidden(s), [before, after] = s.ko.split(/\{.+\}/), { mean, hint } = local(w);
+      return {
+        id, deck: d.id,
+        make: () => ({
+          id, deck: d.id, deckName, ko: whole(s), rom: K.romanize(whole(s)), mean: said(s), accept: [],
+          hint: `${w.ko} = ${mean}${hint ? `${t.stop}${hint}` : ''}`,
+          blank: { before, answer, after, wrong: s.wrong.length ? s.wrong : [...new Set(answers)].filter(a => a !== answer) },
+        }),
+      };
+    }));
+  }
+  function fillQuestion(source) {
+    const item = source.make(), { answer, wrong } = item.blank;
+    const list = [answer, ...shuffle(wrong).slice(0, 3)].map(text => ({ text, rom: K.romanize(text), right: text === answer }));
+    return { item, kind: 'fill', options: shuffle(list) };
+  }
+
   // A source makes an item each time it is asked. Progress is tracked per source.
   const fixed = item => ({ id: item.id, deck: item.deck, make: () => item });
   // Ids use the English, so progress is shared between languages.
   const decks = DATA.decks.map(d => {
     const name = (code === 'ja' && d.ja) || d.name;
-    return { id: d.id, name, sources: d.words.map(w => fixed({ ...w, ...local(w), id: `${d.id}|${w.ko}|${w.en}`, deck: d.id, deckName: name })) };
+    return { id: d.id, name, group: d.group, grammar: d.grammar, fill: blanks(d, name), sources: d.words.map(w => fixed({ ...w, ...local(w), ...example(w), id: `${d.id}|${w.ko}|${w.en}`, deck: d.id, deckName: name })) };
   });
   const at = decks.findIndex(d => d.id === 'native-numbers') + 1;
   decks.splice(at, 0, {
@@ -95,7 +123,8 @@ globalThis.Questions = (() => {
 
   // Wrong answers, closest first, never one that would also be right.
   function options(item, field, count = 3) {
-    const twins = field === 'ko' ? allFixed.filter(i => i.mean === item.mean && i.deck !== item.deck) : [];
+    // The same number in the other system is a good wrong answer. For TOPIK words it could be right.
+    const twins = field === 'ko' && !item.sentences ? allFixed.filter(i => !i.sentences && i.mean === item.mean && i.deck !== item.deck) : [];
     const usable = i => i.ko !== item.ko && i.mean !== item.mean;
     const pool = [
       ...(item.near?.[field] || []).map(v => ({ [field]: v })),
@@ -146,5 +175,5 @@ globalThis.Questions = (() => {
     return out;
   }
 
-  return { decks, choose, options, question, tiles, pairs, shuffle };
+  return { decks, choose, options, question, fillQuestion, tiles, pairs, shuffle };
 })();

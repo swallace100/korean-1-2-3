@@ -26,6 +26,7 @@ test('automatic romanization agrees with every hand-written one', () => {
   for (const w of [...D.decks.flatMap(d => d.words), ...D.counters]) if (w.rom) assert.equal(K.romanize(w.ko), w.rom, w.ko);
   assert.equal(K.romanize('백육'), 'baengnyuk');
   assert.equal(K.romanize('이십육'), 'isimnyuk');
+  for (const [ko, rom] of [['같이', 'gachi'], ['깨끗해요', 'kkaekkeutaeyo'], ['좋다', 'jota'], ['많고', 'manko'], ['좋아요', 'joayo'], ['없어요', 'eopseoyo'], ['읽는', 'ingneun'], ['-(으)ㄹ 수 있다', '-(eu)l su itda']]) assert.equal(K.romanize(ko), rom);
 });
 
 test('typed answers', () => {

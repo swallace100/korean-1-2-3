@@ -37,6 +37,10 @@ globalThis.Korean = (() => {
   const START = 'g kk n d tt r m b pp s ss - j jj ch k t p h'.split(' ');
   const VOWEL = 'a ae ya yae eo e yeo ye o wa wae oe yo u wo we wi yu eu ui i'.split(' ');
   const END = ['', 'k', 'k', 'k', 'n', 'n', 'n', 't', 'l', 'k', 'm', 'l', 'l', 'l', 'p', 'l', 'm', 'p', 'p', 't', 't', 'ng', 't', 't', 'k', 't', 'p', 't'];
+  // ㅎ at the end of a syllable (also in ㄶ and ㅀ) merges into a following ㄱ, ㄷ or ㅈ: 좋고 → joko.
+  const BEFORE_H = { 6: 'n', 15: 'l', 27: '' }, H_MERGE = { g: 'k', d: 't', j: 'ch' };
+  // Bare consonants in grammar patterns such as -(으)ㄹ.
+  const JAMO = { ㄴ: 'n', ㄹ: 'l', ㅂ: 'p' };
   // How a final consonant sounds when it slides onto a following vowel.
   const LINK = ['', 'g', 'kk', 'ks', 'n', 'nj', 'n', 'd', 'r', 'lg', 'lm', 'lb', 'ls', 'lt', 'lp', 'r', 'm', 'b', 'ps', 's', 'ss', 'ng', 'j', 'ch', 'k', 't', 'p', ''];
   const NASAL = { k: 'ng', t: 'n', p: 'm' };
@@ -50,7 +54,7 @@ globalThis.Korean = (() => {
     });
     let out = '', start = null;
     parts.forEach((p, i) => {
-      if (!p) { out += sounds[i]; start = null; return; }
+      if (!p) { out += JAMO[sounds[i]] || sounds[i]; start = null; return; }
       const [s, v, e] = p;
       out += (start ?? START[s].replace('-', '')) + VOWEL[v];
       start = null;
@@ -58,7 +62,10 @@ globalThis.Korean = (() => {
       let end = END[e];
       if (next && e) {
         const ns = START[next[0]];
-        if (ns === '-') { end = LINK[e]; start = ''; }
+        if (ns === '-') { // 이 also softens ㄷ and ㅌ: 같이 → gachi
+          end = next[1] === 20 && e === 25 ? 'ch' : next[1] === 20 && e === 7 ? 'j' : LINK[e]; start = '';
+        } else if (e in BEFORE_H && H_MERGE[ns]) { end = BEFORE_H[e]; start = H_MERGE[ns]; }
+        else if (end === 't' && ns === 'h') { end = ''; start = 't'; } // 못해요 → motaeyo
         else if (end === 'l' && (ns === 'n' || ns === 'r')) start = 'l';
         else if (end === 'n' && ns === 'r') { end = 'l'; start = 'l'; }
         else if (NASAL[end] && 'nmr'.includes(ns)) { end = NASAL[end]; if (ns === 'r') start = 'n'; }

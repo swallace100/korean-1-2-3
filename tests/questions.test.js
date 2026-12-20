@@ -21,6 +21,27 @@ test('every source gives clean questions with exactly one right answer', () => {
   }
 });
 
+test('fill in the blank rebuilds its sentence and has one right answer', () => {
+  let count = 0;
+  for (const d of Q.decks) for (const s of d.fill || []) for (let i = 0; i < 20; i++) {
+    const { item, options } = Q.fillQuestion(s), { before, answer, after } = item.blank;
+    count++;
+    assert.equal(before + answer + after, item.ko);
+    assert.ok(!/[{}]|undefined/.test(item.ko + item.mean + item.hint + item.rom), item.ko);
+    assert.ok(options.length >= 3 && new Set(options.map(o => o.text)).size === options.length, item.ko);
+    assert.deepEqual(options.filter(o => o.right).map(o => o.text), [answer]);
+    assert.ok(d.sources.some(x => x.id === s.id), s.id);
+  }
+  assert.ok(count > 4000);
+});
+
+test('TOPIK romanization has no leftover Hangul', () => {
+  for (const d of Q.decks.filter(d => d.group === 'topik')) for (const s of [...d.sources, ...d.fill]) {
+    const { rom, ko } = s.make();
+    assert.ok(!/[ㄱ-ㆎ가-힣]/.test(rom), `${ko}: ${rom}`);
+  }
+});
+
 test('tiles can always spell the answer', () => {
   for (const d of Q.decks) for (const s of d.sources) for (let i = 0; i < 20; i++) {
     const item = s.make(), t = Q.tiles(item);

@@ -56,14 +56,22 @@
     stop = () => { before?.(); document.removeEventListener('keydown', h); };
   }
 
-  const START = { cards, quiz: () => round('quiz'), build: () => round('build'), type: () => round('type'), match, speed };
+  const START = { cards, quiz: () => round('quiz'), build: () => round('build'), type: () => round('type'), fill: () => round('fill'), match, speed };
 
   const learned = d => d.sources.filter(s => (save.boxes[s.id] ?? 0) >= LEARNED).length;
-  const active = () => Q.decks.filter(d => save.decks.includes(d.id)).flatMap(d => d.sources);
+  // What the chosen sets offer a game. Grammar patterns like -고 싶다 can't be spelled out, so Build it and Type it skip them.
+  const active = mode => Q.decks.filter(d => save.decks.includes(d.id)).flatMap(d =>
+    mode === 'fill' ? d.fill || [] : d.grammar && ['build', 'type'].includes(mode) ? [] : d.sources);
   const bestText = id => id === 'speed' && save.best.speed ? t.bestScore(save.best.speed)
     : id === 'match' && save.best.match ? t.bestTime(save.best.match.toFixed(1)) : '';
 
+  const meter = d => {
+    const n = learned(d), total = d.sources.length;
+    return `<span class="bar"><i style="width:${n / total * 100}%"></i></span><small>${t.learned(n, total)}</small>`;
+  };
+
   function home() {
+    const groups = { all: Q.decks.filter(d => d.group !== 'topik'), topik: Q.decks.filter(d => d.group === 'topik') };
     show(`
     <header class="hero">
       <div class="hero-text">
@@ -76,21 +84,28 @@
     </header>
     <section class="band">
       <div class="head"><h2>${t.cardsHead}</h2><button class="link" id="all"></button></div>
-      <div class="decks">${Q.decks.map(d => {
-        const n = learned(d), total = d.sources.length;
-        return `<button class="deck" data-deck="${esc(d.id)}"><span class="card">${art(d.id)}</span><b>${esc(d.name)}</b>
-          <span class="bar"><i style="width:${n / total * 100}%"></i></span><small>${t.learned(n, total)}</small></button>`;
-      }).join('')}</div>
+      <div class="decks">${groups.all.map(d => `<button class="deck" data-deck="${esc(d.id)}"><span class="card">${art(d.id)}</span><b>${esc(d.name)}</b>${meter(d)}</button>`).join('')}</div>
     </section>
+    ${groups.topik.length ? `<section class="band topik">
+      <div class="head"><h2>${t.topikHead}</h2><button class="link" id="topik"></button></div>
+      <p>${t.topikNote}</p>
+      <div class="sets">${groups.topik.map(d => `<button class="deck set" data-deck="${esc(d.id)}"><b>${esc(d.name)}</b><span class="sample" lang="ko">${d.sources.slice(0, 3).map(s => esc(s.make().ko)).join(', ')}</span>${meter(d)}</button>`).join('')}</div>
+    </section>` : ''}
     <section class="band games">
       <h2>${t.gamesHead}</h2>
       <div class="modes">${Object.entries(t.modes).map(([id, [name, text]]) => `<button class="mode" data-mode="${id}"><b>${name}</b><small>${text}</small>${bestText(id) ? `<em>${bestText(id)}</em>` : ''}</button>`).join('')}</div>
       <p id="need" role="status"></p>
     </section>`);
+    const full = list => list.every(d => save.decks.includes(d.id));
     const sync = () => {
       $$('.deck').forEach(b => b.setAttribute('aria-pressed', save.decks.includes(b.dataset.deck)));
-      $$('.mode').forEach(b => { b.disabled = !save.decks.length; });
-      $('#all').textContent = save.decks.length === Q.decks.length ? t.clearAll : t.selectAll;
+      $$('.mode').forEach(b => {
+        const { mode } = b.dataset;
+        b.disabled = !active(mode).length;
+        // Say why a game is off when the chosen sets don't suit it.
+        $('small', b).textContent = b.disabled && save.decks.length ? (mode === 'fill' ? t.needTopik : t.needWords) : t.modes[mode][1];
+      });
+      for (const [id, list] of Object.entries(groups)) if (list.length) $('#' + id).textContent = full(list) ? t.clearAll : t.selectAll;
       $('#need').textContent = save.decks.length ? '' : t.needCards;
     };
     sync();
@@ -99,7 +114,11 @@
       save.decks = save.decks.includes(id) ? save.decks.filter(x => x !== id) : [...save.decks, id];
       store(); sync();
     });
-    $('#all').onclick = () => { save.decks = save.decks.length === Q.decks.length ? [] : Q.decks.map(d => d.id); store(); sync(); };
+    for (const [id, list] of Object.entries(groups)) if (list.length) $('#' + id).onclick = () => {
+      const rest = save.decks.filter(x => !list.some(d => d.id === x));
+      save.decks = full(list) ? rest : [...rest, ...list.map(d => d.id)];
+      store(); sync();
+    };
     $$('.mode').forEach(b => b.onclick = () => go(START[b.dataset.mode]));
     $('#words').onclick = () => go(words);
     $('#open-settings').onclick = settings;
@@ -139,14 +158,21 @@
   const koText = i => `<strong class="ko" lang="ko">${esc(i.ko)}</strong>`;
   const picture = i => !i.picture ? '' : `<span class="picture" aria-hidden="true">${esc(i.n && i.n <= 12 ? i.picture.repeat(i.n) : i.picture)}</span>`;
 
+  const exampleText = i => i.example ? `<span class="example"><span lang="ko">${esc(i.example.ko)}</span><br>${esc(i.example.mean)}</span>` : '';
+
   function promptFor(q) {
     const i = q.item;
+    if (q.kind === 'fill') {
+      const { before, after } = i.blank;
+      return `<p class="ask">${t.askFill}</p><strong class="ko sentence" lang="ko">${esc(before)}<span class="gap" role="img" aria-label="${t.blank}"></span>${esc(after)}</strong><p class="meaning">${esc(i.mean)}</p>`;
+    }
     if (q.kind === 'system') return `<p class="ask">${t.askSystem}</p>${koText(i)}${rom(i.rom)}<p class="sub">${esc(i.mean)}</p>`;
     if (q.kind === 'ko-en') return `<p class="ask">${t.askMeaning(esc(i.deckName))}</p>${koText(i)}${rom(i.rom)}`;
     return `<p class="ask">${t.askKorean(esc(i.deckName))}</p>${picture(i)}<strong class="en">${esc(i.mean)}</strong>`;
   }
+  const toKo = q => q.kind === 'en-ko' || q.kind === 'fill';
   const optionList = q => `<div class="options">${q.options.map((o, n) =>
-    `<button class="option" data-n="${n}"><kbd>${n + 1}</kbd><span${q.kind === 'en-ko' ? ' lang="ko"' : ''}>${esc(o.text)}${q.kind === 'en-ko' ? rom(o.rom) : ''}</span></button>`).join('')}</div>`;
+    `<button class="option" data-n="${n}"><kbd>${n + 1}</kbd><span${toKo(q) ? ' lang="ko"' : ''}>${esc(o.text)}${toKo(q) ? rom(o.rom) : ''}</span></button>`).join('')}</div>`;
   function markOptions(q, chosen) {
     $$('.option').forEach((b, n) => {
       b.disabled = true;
@@ -172,7 +198,7 @@
   }
 
   /* ---------- Quiz, Build it, Type it ---------- */
-  function round(mode, sources = active(), length = save.set.length) {
+  function round(mode, sources = active(mode), length = save.set.length) {
     const queue = Q.choose(sources, length, save.boxes).map(source => ({ source, retry: false }));
     const missed = [];
     let done = 0, firstTry = 0, next = null, answer = null;
@@ -207,15 +233,15 @@
         setProgress(done / length);
         $('#feedback').className = right ? 'right' : 'wrong';
         $('#feedback').innerHTML = `<div><b>${right ? t.correct : t.wrong}</b>${note}
-          <p><span lang="ko">${esc(item.ko)}</span> <small>${esc(item.rom)}</small><br>${esc(item.mean)}</p>${item.hint ? `<p>${esc(item.hint)}</p>` : ''}</div><button class="btn solid" id="next">${t.next}</button>`;
+          <p><span lang="ko">${esc(item.ko)}</span> <small>${esc(item.rom)}</small><br>${esc(item.mean)}</p>${item.hint ? `<p>${esc(item.hint)}</p>` : ''}${exampleText(item)}</div><button class="btn solid" id="next">${t.next}</button>`;
         next = ask;
         $('#next').onclick = ask;
         $('#next').focus({ preventScroll: true });
         $('#feedback').scrollIntoView({ block: 'nearest' });
       };
 
-      if (mode === 'quiz') {
-        const q = Q.question(turn.source, save.set.dir);
+      if (mode === 'quiz' || mode === 'fill') {
+        const q = mode === 'fill' ? Q.fillQuestion(turn.source) : Q.question(turn.source, save.set.dir);
         $('#stage').innerHTML = `<div class="prompt">${promptFor(q)}</div>${optionList(q)}`;
         answer = n => { markOptions(q, n); finish(q.options[n].right, q.item); };
         $$('.option').forEach((b, n) => b.onclick = () => answer?.(n));
@@ -278,7 +304,7 @@
       const i = turn.item, showKo = turn.koFirst !== flipped;
       $('#flash').innerHTML = `<span class="ask">${esc(i.deckName)}</span>` + (showKo
         ? koText(i) + rom(i.rom) : `${picture(i)}<strong class="en">${esc(i.mean)}</strong>`) +
-        (flipped ? (i.hint ? `<span class="sub">${esc(i.hint)}</span>` : '') : `<span class="sub">${t.flip}</span>`);
+        (flipped ? (i.hint ? `<span class="sub">${esc(i.hint)}</span>` : '') + exampleText(i) : `<span class="sub">${t.flip}</span>`);
       $('#flash').classList.toggle('flipped', flipped);
       $$('#judge button').forEach(b => b.disabled = !flipped);
     }
@@ -408,12 +434,15 @@
 
   /* ---------- Word list ---------- */
   function words() {
-    const row = i => `<li><b lang="ko">${esc(i.ko)}</b><span>${esc(i.mean)}${i.system ? t.uses[i.system] : ''}<small>${esc(i.rom)}</small>${i.hint ? `<small>${esc(i.hint)}</small>` : ''}</span></li>`;
+    const row = i => `<li><b lang="ko">${esc(i.ko)}</b><span>${esc(i.mean)}${i.system ? t.uses[i.system] : ''}<small>${esc(i.rom)}</small>${i.hint ? `<small>${esc(i.hint)}</small>` : ''}${exampleText(i)}</span></li>`;
+    const lists = Q.decks.filter(d => !d.endless);
     show(`<section class="play wide"><div class="top"><button class="btn" id="quit">${t.back}</button></div><h1>${t.wordList}</h1>
+      <div class="jump">${lists.map((d, n) => `<button class="btn" data-n="${n}">${esc(d.name)}</button>`).join('')}</div>
       <div class="tips"><div><h2>${t.tip1}</h2><p>${t.tip1Text}</p></div>
       <div><h2>${t.tip2}</h2><p lang="ko">하나 → 한, 둘 → 두, 셋 → 세, 넷 → 네, 스물 → 스무</p><p>${t.tip2Text}</p></div></div>
-      ${Q.decks.filter(d => !d.endless).map(d => `<h2>${esc(d.name)}</h2><ul class="list two">${d.sources.map(s => row(s.make())).join('')}</ul>`).join('')}</section>`);
+      ${lists.map(d => `<h2 class="list-head" tabindex="-1">${esc(d.name)}</h2><ul class="list two">${d.sources.map(s => row(s.make())).join('')}</ul>`).join('')}</section>`);
     $('#quit').onclick = leave;
+    $$('.jump .btn').forEach(b => b.onclick = () => { const h = $$('.list-head')[b.dataset.n]; h.scrollIntoView(); h.focus({ preventScroll: true }); });
   }
 
   if (history.state?.away) history.replaceState(null, '');

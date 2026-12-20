@@ -1,6 +1,6 @@
 # 하나 둘 셋 (Hana Dul Set)
 
-A static web app for practicing Korean numbers, months, days of the week and counters. It's plain HTML, CSS and JavaScript with no build step and no server. Progress is saved in each player's browser.
+A static web app for practicing Korean numbers, months, days of the week, counters, and beginner TOPIK I words and grammar. It's plain HTML, CSS and JavaScript with no build step and no server. Progress is saved in each player's browser.
 
 To play locally, open `app/index.html` in a browser.
 
@@ -15,6 +15,8 @@ All the content is in `data/korean-data.xlsx`. Its first sheet explains the colu
 3. Refresh the app.
 
 Japanese meanings and hints are in the columns headed *Japanese*. Where one is blank, the app shows the English. The app's own buttons and messages are in `app/js/strings.js`.
+
+The *TOPIK 1* sheets hold the beginner words, grammar patterns and example sentences. Put `{braces}` around the part of a sentence to hide in Fill in the blank. The words are a starter selection, not an official TOPIK list.
 
 A new sheet with the same headings as *Months* becomes a new deck. *Bigger numbers* and *Counting things* make up their own questions, the second one from the *Counters* sheet.
 

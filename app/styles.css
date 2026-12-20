@@ -10,7 +10,7 @@ h2{font-size:26px}
 :root[lang=ja] p{word-break:auto-phrase;text-wrap:pretty}
 :root[lang=ja] .hero p{max-width:none}
 :root[lang=ja] [lang=ko]{font-family:"IBM Plex Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all}
-:root[lang=ja] :is(h1,.ko)[lang=ko]{font-family:"Black Han Sans","Malgun Gothic",sans-serif;line-height:1.1}
+:root[lang=ja] :is(h1,.ko:not(.sentence))[lang=ko]{font-family:"Black Han Sans","Malgun Gothic",sans-serif;line-height:1.1}
 p{margin:0}
 small{font-size:14px}
 button,input{font:inherit;color:inherit}
@@ -55,6 +55,12 @@ a.btn{display:inline-flex;align-items:center;color:inherit;text-decoration:none}
 .bar.big{flex:1;height:14px;margin:0}
 .bar.big i{transition:width .25s}
 .games{background:var(--games)}
+.topik{padding-top:0}
+.sets{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:16px}
+.deck.set{padding:14px 16px;border-color:var(--line);border-radius:12px;background:var(--panel)}
+.deck.set[aria-pressed=true]{border-color:var(--ink);background:var(--games)}
+.set b{font-size:18px}
+.sample{color:var(--soft);margin-bottom:6px}
 .games h2{margin-bottom:14px}
 #need{margin-top:12px;font-weight:700}
 .modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
@@ -81,6 +87,11 @@ a.btn{display:inline-flex;align-items:center;color:inherit;text-decoration:none}
 .en{font-size:clamp(30px,7vw,46px)}
 .rom{display:block;font-size:17px}
 .sub{font-size:15px;max-width:44ch}
+.ko.sentence{font-family:"IBM Plex Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;font-weight:700;font-size:clamp(24px,6vw,34px);line-height:1.5}
+.gap{display:inline-block;width:2.6em;height:1.15em;margin:0 .12em;vertical-align:-.2em;background:#fffdf6;border-bottom:4px solid var(--red);border-radius:6px 6px 0 0}
+.meaning{font-size:18px}
+.example{display:block;margin-top:8px;font-size:16px;max-width:44ch}
+.example [lang]{font-weight:700}
 .picture{font-size:26px;line-height:1.25;max-width:9em;word-break:break-all}
 .options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
 .option{display:flex;align-items:center;gap:12px;min-height:68px;padding:10px 14px;text-align:start;font-size:18px;font-weight:500;background:var(--panel);border:2px solid var(--line);border-radius:12px}
@@ -135,6 +146,10 @@ kbd{font:inherit;font-size:14px;color:var(--soft)}
 .list b{flex:0 0 6em;font-size:19px}
 .list span{flex:1}
 .list small{display:block;color:var(--soft)}
+.jump{display:flex;flex-wrap:wrap;gap:8px}
+.jump .btn{min-height:44px;padding:6px 14px;font-weight:500;border-color:var(--line)}
+.list-head{scroll-margin-top:16px}
+.list-head:focus{outline:0}
 .wide h2{margin:32px 0 6px}
 .tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px 32px;background:var(--games);padding:18px 20px;border-radius:12px;margin-top:16px}
 .tips h2{margin:0 0 6px;font-size:21px}
@@ -166,6 +181,9 @@ legend{font-weight:700;margin-bottom:6px;padding:0}
 .deck .card svg{border-width:5px}
 .deck[aria-pressed=true]::after{width:26px;height:26px;top:-6px;right:-4px}
 .mode{padding:10px 16px}
+.sets{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.deck.set{padding:10px 12px}
+.set b{font-size:16px}
 .prompt{min-height:170px}
 .option{font-size:17px;padding:10px;gap:8px}
 .list b{flex-basis:4.8em}
