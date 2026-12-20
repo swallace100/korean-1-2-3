@@ -1,6 +1,7 @@
 (() => {
   'use strict';
   const K = globalThis.Korean, Q = globalThis.Questions, art = globalThis.cardArt;
+  const { code, t } = globalThis.Lang;
   const app = document.getElementById('app'), dialog = document.getElementById('settings');
   const $ = (sel, root = app) => root.querySelector(sel);
   const $$ = (sel, root = app) => [...root.querySelectorAll(sel)];
@@ -55,50 +56,42 @@
     stop = () => { before?.(); document.removeEventListener('keydown', h); };
   }
 
-  const MODES = [
-    { id: 'cards', name: 'Flashcards', text: 'Flip through at your own pace. Start here if it’s new.' },
-    { id: 'quiz', name: 'Quiz', text: 'Pick the right answer from four.' },
-    { id: 'build', name: 'Build it', text: 'Put Korean syllables in order.' },
-    { id: 'type', name: 'Type it', text: 'Type the Korean, in Hangul or in English letters.' },
-    { id: 'match', name: 'Matching', text: 'Pair up Korean and English against the clock.' },
-    { id: 'speed', name: 'Speed round', text: '60 seconds. Right answers in a row score more.' },
-  ];
   const START = { cards, quiz: () => round('quiz'), build: () => round('build'), type: () => round('type'), match, speed };
 
   const learned = d => d.sources.filter(s => (save.boxes[s.id] ?? 0) >= LEARNED).length;
   const active = () => Q.decks.filter(d => save.decks.includes(d.id)).flatMap(d => d.sources);
-  const bestText = id => id === 'speed' && save.best.speed ? `Best: ${save.best.speed} points`
-    : id === 'match' && save.best.match ? `Best: ${save.best.match.toFixed(1)} s` : '';
+  const bestText = id => id === 'speed' && save.best.speed ? t.bestScore(save.best.speed)
+    : id === 'match' && save.best.match ? t.bestTime(save.best.match.toFixed(1)) : '';
 
   function home() {
     show(`
     <header class="hero">
       <div class="hero-text">
         <h1 lang="ko">하나 둘 셋</h1>
-        <p>Practice Korean numbers, months, days and counters.</p>
-        <p class="stats">${save.xp ? `<b>${save.xp.toLocaleString('en-US')}</b> points${streak() ? ` and a <b>${streak()}-day</b> streak` : ''}` : 'Pick your cards, then pick a game.'}</p>
-        <div class="row"><button class="btn" id="words">Word list</button><button class="btn" id="open-settings">Settings</button></div>
+        <p>${t.tagline}</p>
+        <p class="stats">${save.xp ? t.stats(save.xp.toLocaleString('en-US'), streak()) : t.start}</p>
+        <div class="row"><button class="btn" id="words">${t.wordList}</button><button class="btn" id="open-settings">${t.settings}</button>${code === 'ja' ? '<a class="btn" id="lang" href="?lang=en" lang="en">English</a>' : '<a class="btn" id="lang" href="?lang=ja" lang="ja">日本語</a>'}</div>
       </div>
       <div class="fan" aria-hidden="true">${['months', 'days-of-the-week', 'counting-things'].map(id => `<div class="card">${art(id)}</div>`).join('')}</div>
     </header>
     <section class="band">
-      <div class="head"><h2>Cards to practice</h2><button class="link" id="all"></button></div>
+      <div class="head"><h2>${t.cardsHead}</h2><button class="link" id="all"></button></div>
       <div class="decks">${Q.decks.map(d => {
         const n = learned(d), total = d.sources.length;
         return `<button class="deck" data-deck="${esc(d.id)}"><span class="card">${art(d.id)}</span><b>${esc(d.name)}</b>
-          <span class="bar"><i style="width:${n / total * 100}%"></i></span><small>${n} of ${total} learned</small></button>`;
+          <span class="bar"><i style="width:${n / total * 100}%"></i></span><small>${t.learned(n, total)}</small></button>`;
       }).join('')}</div>
     </section>
     <section class="band games">
-      <h2>Games</h2>
-      <div class="modes">${MODES.map(m => `<button class="mode" data-mode="${m.id}"><b>${m.name}</b><small>${m.text}</small>${bestText(m.id) ? `<em>${bestText(m.id)}</em>` : ''}</button>`).join('')}</div>
+      <h2>${t.gamesHead}</h2>
+      <div class="modes">${Object.entries(t.modes).map(([id, [name, text]]) => `<button class="mode" data-mode="${id}"><b>${name}</b><small>${text}</small>${bestText(id) ? `<em>${bestText(id)}</em>` : ''}</button>`).join('')}</div>
       <p id="need" role="status"></p>
     </section>`);
     const sync = () => {
       $$('.deck').forEach(b => b.setAttribute('aria-pressed', save.decks.includes(b.dataset.deck)));
       $$('.mode').forEach(b => { b.disabled = !save.decks.length; });
-      $('#all').textContent = save.decks.length === Q.decks.length ? 'Clear all' : 'Select all';
-      $('#need').textContent = save.decks.length ? '' : 'Pick at least one set of cards to play.';
+      $('#all').textContent = save.decks.length === Q.decks.length ? t.clearAll : t.selectAll;
+      $('#need').textContent = save.decks.length ? '' : t.needCards;
     };
     sync();
     $$('.deck').forEach(b => b.onclick = () => {
@@ -116,11 +109,11 @@
     const s = save.set;
     const radios = (name, label, list) => `<fieldset><legend>${label}</legend><div class="seg">${list.map(([v, t]) =>
       `<label><input type="radio" name="${name}" value="${v}"${String(s[name]) === String(v) ? ' checked' : ''}><span>${t}</span></label>`).join('')}</div></fieldset>`;
-    dialog.innerHTML = `<form method="dialog"><h2 id="settings-title">Settings</h2>
-      <label class="check"><input type="checkbox" name="rom"${s.rom ? ' checked' : ''}> Show romanization</label>
-      ${radios('length', 'Questions in a round', [[5, 5], [10, 10], [20, 20]])}
-      ${radios('dir', 'Question direction', [['mixed', 'Mixed'], ['ko-en', 'Korean first'], ['en-ko', 'English first']])}
-      <div class="row"><button class="btn solid">Done</button><button class="link" type="button" id="reset">Erase progress</button></div></form>`;
+    dialog.innerHTML = `<form method="dialog"><h2 id="settings-title">${t.settings}</h2>
+      <label class="check"><input type="checkbox" name="rom"${s.rom ? ' checked' : ''}> ${t.showRom}</label>
+      ${radios('length', t.roundLength, [[5, 5], [10, 10], [20, 20]])}
+      ${radios('dir', t.direction, [['mixed', t.mixed], ['ko-en', t.koFirst], ['en-ko', t.meanFirst]])}
+      <div class="row"><button class="btn solid">${t.done}</button><button class="link" type="button" id="reset">${t.erase}</button></div></form>`;
     $('form', dialog).onchange = e => {
       const { name, type, value, checked } = e.target;
       s[name] = type === 'checkbox' ? checked : name === 'length' ? Number(value) : value;
@@ -128,7 +121,7 @@
     };
     const reset = $('#reset', dialog);
     reset.onclick = () => {
-      if (!reset.dataset.sure) { reset.dataset.sure = 1; reset.textContent = 'Press again to erase everything'; return; }
+      if (!reset.dataset.sure) { reset.dataset.sure = 1; reset.textContent = t.eraseSure; return; }
       Object.assign(save, FRESH(), { decks: save.decks, set: save.set });
       store(); dialog.close(); home();
     };
@@ -136,8 +129,8 @@
   }
 
   /* ---------- Shared play pieces ---------- */
-  const top = (label, extra = '') => `<div class="top"><button class="btn" id="quit">Quit</button>${extra}<span id="count">${label}</span></div>`;
-  const progress = '<div class="bar big" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100"><i></i></div>';
+  const top = (label, extra = '') => `<div class="top"><button class="btn" id="quit">${t.quit}</button>${extra}<span id="count">${label}</span></div>`;
+  const progress = `<div class="bar big" role="progressbar" aria-label="${t.progress}" aria-valuemin="0" aria-valuemax="100"><i></i></div>`;
   function setProgress(part) {
     const p = Math.round(part * 100), b = $('.top .bar');
     b.setAttribute('aria-valuenow', p); $('i', b).style.width = p + '%';
@@ -148,9 +141,9 @@
 
   function promptFor(q) {
     const i = q.item;
-    if (q.kind === 'system') return `<p class="ask">Which numbers go with this counter?</p>${koText(i)}${rom(i.rom)}<p class="sub">${esc(i.en)}</p>`;
-    if (q.kind === 'ko-en') return `<p class="ask">${esc(i.deckName)}: what does it mean?</p>${koText(i)}${rom(i.rom)}`;
-    return `<p class="ask">${esc(i.deckName)}: what is it in Korean?</p>${picture(i)}<strong class="en">${esc(i.en)}</strong>`;
+    if (q.kind === 'system') return `<p class="ask">${t.askSystem}</p>${koText(i)}${rom(i.rom)}<p class="sub">${esc(i.mean)}</p>`;
+    if (q.kind === 'ko-en') return `<p class="ask">${t.askMeaning(esc(i.deckName))}</p>${koText(i)}${rom(i.rom)}`;
+    return `<p class="ask">${t.askKorean(esc(i.deckName))}</p>${picture(i)}<strong class="en">${esc(i.mean)}</strong>`;
   }
   const optionList = q => `<div class="options">${q.options.map((o, n) =>
     `<button class="option" data-n="${n}"><kbd>${n + 1}</kbd><span${q.kind === 'en-ko' ? ' lang="ko"' : ''}>${esc(o.text)}${q.kind === 'en-ko' ? rom(o.rom) : ''}</span></button>`).join('')}</div>`;
@@ -163,11 +156,11 @@
   }
 
   function results({ title, lines, missed = [], again }) {
-    const seen = new Map(missed.map(i => [i.ko + i.en, i]));
+    const seen = new Map(missed.map(i => [i.ko + i.mean, i]));
     show(`<section class="play done"><div class="card">${art(active()[0]?.deck)}</div><h1 tabindex="-1">${title}</h1>
       ${lines.map(l => `<p>${l}</p>`).join('')}
-      <div class="row"><button class="btn solid" id="again">Play again</button>${seen.size ? '<button class="btn" id="fix">Practice the ones you missed</button>' : ''}<button class="btn" id="quit">All games</button></div>
-      ${seen.size ? `<h2>Worth another look</h2><ul class="list">${[...seen.values()].map(i => `<li><b lang="ko">${esc(i.ko)}</b><span>${esc(i.en)}<small>${esc(i.rom)}</small></span></li>`).join('')}</ul>` : ''}</section>`);
+      <div class="row"><button class="btn solid" id="again">${t.again}</button>${seen.size ? `<button class="btn" id="fix">${t.fix}</button>` : ''}<button class="btn" id="quit">${t.allGames}</button></div>
+      ${seen.size ? `<h2>${t.missed}</h2><ul class="list">${[...seen.values()].map(i => `<li><b lang="ko">${esc(i.ko)}</b><span>${esc(i.mean)}<small>${esc(i.rom)}</small></span></li>`).join('')}</ul>` : ''}</section>`);
     $('h1').focus({ preventScroll: true });
     $('#quit').onclick = leave;
     $('#again').onclick = again;
@@ -196,14 +189,14 @@
       if (!queue.length) {
         const part = firstTry / length;
         results({
-          title: part === 1 ? 'Perfect round' : part >= .7 ? 'Nicely done' : 'Round finished',
-          lines: [`You got <b>${firstTry} of ${length}</b> right the first time.`], missed, again: () => round(mode, sources, length),
+          title: part === 1 ? t.perfect : part >= .7 ? t.good : t.finished,
+          lines: [t.firstTry(firstTry, length)], missed, again: () => round(mode, sources, length),
         });
         return;
       }
       const turn = queue.shift();
       $('#feedback').innerHTML = ''; $('#feedback').className = '';
-      $('#count').textContent = turn.retry ? 'One more try' : `${done + 1} of ${length}`;
+      $('#count').textContent = turn.retry ? t.retry : t.of(done + 1, length);
       setProgress(done / length);
 
       const finish = (right, item, note = '') => {
@@ -213,8 +206,8 @@
         else { if (!turn.retry) missed.push(item); queue.push({ source: turn.source, retry: true }); }
         setProgress(done / length);
         $('#feedback').className = right ? 'right' : 'wrong';
-        $('#feedback').innerHTML = `<div><b>${right ? 'Correct' : 'Not quite'}</b>${note}
-          <p><span lang="ko">${esc(item.ko)}</span> <small>${esc(item.rom)}</small><br>${esc(item.en)}</p>${item.hint ? `<p>${esc(item.hint)}</p>` : ''}</div><button class="btn solid" id="next">Continue</button>`;
+        $('#feedback').innerHTML = `<div><b>${right ? t.correct : t.wrong}</b>${note}
+          <p><span lang="ko">${esc(item.ko)}</span> <small>${esc(item.rom)}</small><br>${esc(item.mean)}</p>${item.hint ? `<p>${esc(item.hint)}</p>` : ''}</div><button class="btn solid" id="next">${t.next}</button>`;
         next = ask;
         $('#next').onclick = ask;
         $('#next').focus({ preventScroll: true });
@@ -232,7 +225,7 @@
       const item = turn.source.make();
       const prompt = `<div class="prompt">${promptFor({ item, kind: 'en-ko' })}</div>`;
       if (mode === 'type') {
-        $('#stage').innerHTML = `${prompt}<form class="typing"><label for="typed">Your answer</label><div class="row"><input id="typed" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Hangul or romanization"><button class="btn solid">Check</button></div></form>`;
+        $('#stage').innerHTML = `${prompt}<form class="typing"><label for="typed">${t.yourAnswer}</label><div class="row"><input id="typed" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${t.placeholder}"><button class="btn solid">${t.check}</button></div></form>`;
         const input = $('#typed');
         input.focus();
         $('.typing').onsubmit = e => {
@@ -241,7 +234,7 @@
           if (next || !typed.trim()) return;
           const right = K.matches(typed, item);
           input.disabled = $('.typing button').disabled = true;
-          finish(right, item, right ? '' : `<p>You typed ${esc(typed)}</p>`);
+          finish(right, item, right ? '' : `<p>${t.typed(esc(typed))}</p>`);
         };
         return;
       }
@@ -249,9 +242,9 @@
       // Build it
       const tiles = Q.tiles(item), used = [];
       const need = [...item.ko.replace(/\s/g, '')].length;
-      $('#stage').innerHTML = `${prompt}<div class="slots" role="group" aria-label="Your answer"></div><div class="tiles" lang="ko">${tiles.map(t => `<button class="tile">${esc(t)}</button>`).join('')}</div><button class="btn solid" id="check">Check</button>`;
+      $('#stage').innerHTML = `${prompt}<div class="slots" role="group" aria-label="${t.yourAnswer}"></div><div class="tiles" lang="ko">${tiles.map(t => `<button class="tile">${esc(t)}</button>`).join('')}</div><button class="btn solid" id="check">${t.check}</button>`;
       const draw = () => {
-        $('.slots').innerHTML = used.map(n => `<button class="tile" lang="ko" aria-label="Remove ${esc(tiles[n])}">${esc(tiles[n])}</button>`).join('') + '<i></i>'.repeat(Math.max(0, need - used.length));
+        $('.slots').innerHTML = used.map(n => `<button class="tile" lang="ko" aria-label="${t.remove(esc(tiles[n]))}">${esc(tiles[n])}</button>`).join('') + '<i></i>'.repeat(Math.max(0, need - used.length));
         $$('.tiles .tile').forEach((b, n) => b.disabled = used.includes(n));
         $('#check').disabled = !used.length;
         $$('.slots .tile').forEach((b, at) => b.onclick = () => { if (!next) { used.splice(at, 1); draw(); } });
@@ -279,24 +272,24 @@
     const queue = Q.choose(sources, total, save.boxes).map(s => ({ item: s.make(), again: false }));
     const missed = [];
     let done = 0, turn, flipped;
-    show(`<section class="play">${top('', progress)}<button class="flash" id="flash"></button><div class="row" id="judge"><button class="btn" id="no">Still learning</button><button class="btn solid" id="yes">Got it</button></div><p class="note keys">Space flips the card. Then press 1 for still learning or 2 for got it.</p></section>`);
+    show(`<section class="play">${top('', progress)}<button class="flash" id="flash"></button><div class="row" id="judge"><button class="btn" id="no">${t.stillLearning}</button><button class="btn solid" id="yes">${t.gotIt}</button></div><p class="note keys">${t.cardKeys}</p></section>`);
     $('#quit').onclick = leave;
     function draw() {
       const i = turn.item, showKo = turn.koFirst !== flipped;
       $('#flash').innerHTML = `<span class="ask">${esc(i.deckName)}</span>` + (showKo
-        ? koText(i) + rom(i.rom) : `${picture(i)}<strong class="en">${esc(i.en)}</strong>`) +
-        (flipped ? (i.hint ? `<span class="sub">${esc(i.hint)}</span>` : '') : '<span class="sub">Tap to flip</span>');
+        ? koText(i) + rom(i.rom) : `${picture(i)}<strong class="en">${esc(i.mean)}</strong>`) +
+        (flipped ? (i.hint ? `<span class="sub">${esc(i.hint)}</span>` : '') : `<span class="sub">${t.flip}</span>`);
       $('#flash').classList.toggle('flipped', flipped);
       $$('#judge button').forEach(b => b.disabled = !flipped);
     }
     function deal() {
       if (!queue.length) {
-        results({ title: 'Deck finished', lines: [`You knew <b>${total - missed.length} of ${total}</b> the first time.`], missed, again: cards });
+        results({ title: t.deckDone, lines: [t.knew(total - missed.length, total)], missed, again: cards });
         return;
       }
       turn = queue.shift(); flipped = false;
       turn.koFirst = save.set.dir === 'mixed' ? Math.random() < .5 : save.set.dir === 'ko-en';
-      $('#count').textContent = `${done + 1} of ${total}`;
+      $('#count').textContent = t.of(done + 1, total);
       setProgress(done / total);
       draw();
       $('#flash').focus({ preventScroll: true });
@@ -328,9 +321,9 @@
     const missed = [], began = performance.now();
     let misses = 0;
     const seconds = () => (performance.now() - began) / 1000;
-    show(`<section class="play wide">${top('0 s')}<p class="ask">Tap a Korean word, then its meaning.</p><div class="match"></div></section>`);
+    show(`<section class="play wide">${top(t.secs(0))}<p class="ask">${t.matchHow}</p><div class="match"></div></section>`);
     $('#quit').onclick = leave;
-    const timer = setInterval(() => { $('#count').textContent = `${Math.floor(seconds())} s`; }, 250);
+    const timer = setInterval(() => { $('#count').textContent = t.secs(Math.floor(seconds())); }, 250);
     stop = () => clearInterval(timer);
     function board() {
       const items = boards.shift();
@@ -340,14 +333,14 @@
         const isBest = all.length === 12 && (!save.best.match || time < save.best.match);
         if (isBest) { save.best.match = time; store(); }
         results({
-          title: isBest ? 'New best time' : 'All matched',
-          lines: [`<b>${time.toFixed(1)} seconds</b> with ${misses ? `${misses} ${misses === 1 ? 'mismatch' : 'mismatches'}` : 'no mismatches'}.`], missed, again: match,
+          title: isBest ? t.newTime : t.matched,
+          lines: [t.matchLine(time.toFixed(1), misses)], missed, again: match,
         });
         return;
       }
       let picked = null, left = items.length;
       const column = side => Q.shuffle(items.map((_, n) => n)).map(n => `<button class="pair" data-n="${n}" data-side="${side}" aria-pressed="false"${side === 'ko' ? ' lang="ko"' : ''}>${esc(items[n][side])}</button>`).join('');
-      $('.match').innerHTML = `<div>${column('ko')}</div><div>${column('en')}</div>`;
+      $('.match').innerHTML = `<div>${column('ko')}</div><div>${column('mean')}</div>`;
       $$('.pair').forEach(b => b.onclick = () => {
         const item = items[b.dataset.n];
         if (picked === b) { b.setAttribute('aria-pressed', false); picked = null; return; }
@@ -379,19 +372,19 @@
     const sources = active(), LIMIT = 60;
     let queue = [], score = 0, run = 0, right = 0, asked = 0, q = null, locked = false, pause = null;
     const missed = [], ends = performance.now() + LIMIT * 1000;
-    show(`<section class="play">${top(`${LIMIT} s`, progress)}<p class="score"><b id="score">0</b> points<span id="run"></span></p><div id="stage"></div></section>`);
+    show(`<section class="play">${top(t.secs(LIMIT), progress)}<p class="score"><b id="score">${t.score(0)}</b><span id="run"></span></p><div id="stage"></div></section>`);
     $('#quit').onclick = leave;
     setProgress(1);
     const tick = setInterval(() => {
       const left = Math.max(0, (ends - performance.now()) / 1000);
-      $('#count').textContent = `${Math.ceil(left)} s`; setProgress(left / LIMIT);
+      $('#count').textContent = t.secs(Math.ceil(left)); setProgress(left / LIMIT);
       if (!left) finish();
     }, 200);
     stop = () => { clearInterval(tick); clearTimeout(pause); };
     function finish() {
       const isBest = score > (save.best.speed || 0);
       if (isBest) { save.best.speed = score; store(); }
-      results({ title: isBest ? 'New best score' : 'Time’s up', lines: [`<b>${score} points</b>, with ${right} of ${asked} right.`], missed, again: speed });
+      results({ title: isBest ? t.newScore : t.timeUp, lines: [t.speedLine(score, right, asked)], missed, again: speed });
     }
     function ask() {
       if (!queue.length) queue = Q.choose(sources, 20, save.boxes);
@@ -405,8 +398,8 @@
       const ok = q.options[n].right;
       markOptions(q, n); record(q.item, ok);
       if (ok) { right++; run++; score += 10 + Math.min(run - 1, 10) * 2; } else { run = 0; missed.push(q.item); }
-      $('#score').textContent = score;
-      $('#run').textContent = run > 1 ? `${run} in a row` : '';
+      $('#score').textContent = t.score(score);
+      $('#run').textContent = run > 1 ? t.run(run) : '';
       pause = setTimeout(ask, ok ? 250 : 1300);
     }
     keys(e => { if (!e.repeat) answer(Number(e.key) - 1); });
@@ -415,10 +408,10 @@
 
   /* ---------- Word list ---------- */
   function words() {
-    const row = i => `<li><b lang="ko">${esc(i.ko)}</b><span>${esc(i.en)}${i.system ? ` (${i.system === 'native' ? 'native' : 'Sino-Korean'} numbers)` : ''}<small>${esc(i.rom)}</small>${i.hint ? `<small>${esc(i.hint)}</small>` : ''}</span></li>`;
-    show(`<section class="play wide"><div class="top"><button class="btn" id="quit">Back</button></div><h1>Word list</h1>
-      <div class="tips"><div><h2>Two sets of numbers</h2><p>Korean uses <b>native</b> numbers (하나, 둘, 셋) for things, people, ages and hours, and <b>Sino-Korean</b> numbers (일, 이, 삼) for dates, minutes, money and floors.</p></div>
-      <div><h2>Short forms before a counter</h2><p lang="ko">하나 → 한, 둘 → 두, 셋 → 세, 넷 → 네, 스물 → 스무</p><p>So one book is 책 한 권, and three people is 세 명.</p></div></div>
+    const row = i => `<li><b lang="ko">${esc(i.ko)}</b><span>${esc(i.mean)}${i.system ? t.uses[i.system] : ''}<small>${esc(i.rom)}</small>${i.hint ? `<small>${esc(i.hint)}</small>` : ''}</span></li>`;
+    show(`<section class="play wide"><div class="top"><button class="btn" id="quit">${t.back}</button></div><h1>${t.wordList}</h1>
+      <div class="tips"><div><h2>${t.tip1}</h2><p>${t.tip1Text}</p></div>
+      <div><h2>${t.tip2}</h2><p lang="ko">하나 → 한, 둘 → 두, 셋 → 세, 넷 → 네, 스물 → 스무</p><p>${t.tip2Text}</p></div></div>
       ${Q.decks.filter(d => !d.endless).map(d => `<h2>${esc(d.name)}</h2><ul class="list two">${d.sources.map(s => row(s.make())).join('')}</ul>`).join('')}</section>`);
     $('#quit').onclick = leave;
   }

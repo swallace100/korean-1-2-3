@@ -12,7 +12,7 @@ from openpyxl import load_workbook
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "data" / "korean-data.xlsx"
 TARGET = ROOT / "app" / "js" / "data.js"
-IGNORED = {"how to use"}
+IGNORED = {"how to use", "deck names"}
 RESERVED = {"counters", "counting-things", "bigger-numbers"}
 
 errors = []
@@ -55,6 +55,8 @@ def read_words(ws):
             "en": text(row["english"]),
             "rom": text(row.get("romanization")),
             "hint": text(row.get("hint")),
+            "ja": text(row.get("japanese")),
+            "hintJa": text(row.get("japanese hint")),
             "accept": [a.strip() for a in text(row.get("also accept")).split(",") if a.strip()],
         }
         key = (word["ko"], word["en"])
@@ -84,6 +86,9 @@ def read_counters(ws):
         one, many = text(row["one"]), text(row["many"])
         if "{n}" not in one or "{n}" not in many:
             errors.append(f"{where}: One and Many must both contain {{n}}")
+        phrase_ja = text(row.get("japanese phrase"))
+        if phrase_ja and "{n}" not in phrase_ja:
+            errors.append(f"{where}: Japanese phrase must contain {{n}}")
         key = (text(row["counter"]), text(row["meaning"]))
         if key in seen:
             errors.append(f"{where}: {key[0]} / {key[1]} is listed twice")
@@ -93,8 +98,18 @@ def read_counters(ws):
             "system": system, "one": one, "many": many,
             "min": low, "max": high, "step": step,
             "picture": text(row.get("picture")), "hint": text(row.get("hint")),
+            "ja": text(row.get("japanese meaning")), "phraseJa": phrase_ja,
+            "hintJa": text(row.get("japanese hint")),
         })
     return counters
+
+
+def read_names(book):
+    """Japanese deck names, keyed by lower-case sheet name."""
+    for ws in book.worksheets:
+        if ws.title.strip().lower() == "deck names":
+            return {text(r["sheet"]).lower(): text(r["japanese"]) for _, r in rows(ws, ["sheet", "japanese"])}
+    return {}
 
 
 def main():
@@ -102,7 +117,7 @@ def main():
         book = load_workbook(SOURCE, data_only=True)
     except FileNotFoundError:
         sys.exit(f"Can't find {SOURCE}")
-    decks, counters = [], []
+    decks, counters, names = [], [], read_names(book)
     for ws in book.worksheets:
         name = ws.title.strip()
         if name.lower() in IGNORED:
@@ -115,7 +130,7 @@ def main():
             errors.append(f"{name}: the app already uses this deck name, so rename the sheet")
         words = read_words(ws)
         if words:
-            decks.append({"id": slug, "name": name, "words": words})
+            decks.append({"id": slug, "name": name, "ja": names.get(name.lower(), ""), "words": words})
     if not decks:
         errors.append("No word sheets found")
     if errors:

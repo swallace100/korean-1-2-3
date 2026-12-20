@@ -33,6 +33,7 @@ test('typed answers', () => {
   const nov = deck('months').find(w => w.en === 'November');
   assert.ok(K.matches(' 유월 ', june));
   assert.ok(K.matches('Yuwol', june));
+  assert.ok(K.matches('ｙｕｗｏｌ', june));
   assert.ok(!K.matches('육월', june));
   assert.ok(!K.matches('', june));
   assert.ok(K.matches('sipilwol', nov));

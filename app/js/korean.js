@@ -71,7 +71,7 @@ globalThis.Korean = (() => {
   const romanize = text => text.split(' ').map(romanizeWord).join(' ');
   const romanizePlain = text => [...text.replace(/\s/g, '')].map(romanizeWord).join('');
 
-  const squash = s => s.normalize('NFC').toLowerCase().replace(/[\s.,!?'’\-]/g, '');
+  const squash = s => s.normalize('NFKC').toLowerCase().replace(/[\s.,!?'’\-]/g, '');
 
   // Accept Hangul, or romanization with or without the sound changes.
   function matches(typed, item) {

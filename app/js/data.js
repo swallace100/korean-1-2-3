@@ -4,12 +4,15 @@ globalThis.KOREAN_DATA = {
   {
    "id": "sino-korean-numbers",
    "name": "Sino-Korean numbers",
+   "ja": "漢数詞",
    "words": [
     {
      "ko": "영",
      "en": "0",
      "rom": "yeong",
      "hint": "공 (gong) is used for phone numbers.",
+     "ja": "",
+     "hintJa": "漢字では「零」。電話番号では공を使います。",
      "accept": [
       "공"
      ]
@@ -19,6 +22,8 @@ globalThis.KOREAN_DATA = {
      "en": "1",
      "rom": "il",
      "hint": "",
+     "ja": "",
+     "hintJa": "",
      "accept": []
     },
     {
@@ -26,6 +31,8 @@ globalThis.KOREAN_DATA = {
      "en": "2",
      "rom": "i",
      "hint": "",
+     "ja": "",
+     "hintJa": "",
      "accept": []
     },
     {
@@ -33,6 +40,8 @@ globalThis.KOREAN_DATA = {
      "en": "3",
      "rom": "sam",
      "hint": "",
+     "ja": "",
+     "hintJa": "",
      "accept": []
     },
     {
@@ -40,6 +49,8 @@ globalThis.KOREAN_DATA = {
      "en": "4",
      "rom": "sa",
      "hint": "",
+     "ja": "",
+     "hintJa": "",
      "accept": []
     },
     {
@@ -47,6 +58,8 @@ globalThis.KOREAN_DATA = {
      "en": "5",
      "rom": "o",
      "hint": "",
+     "ja": "",
+     "hintJa": "",
      "accept": []
     },
     {
@@ -54,6 +67,8 @@ globalThis.KOREAN_DATA = {
      "en": "6",
      "rom": "yuk",
      "hint": "",
+     "ja": "",
+     "hintJa": "",
      "accept": []
     },
     {
@@ -61,6 +76,8 @@ globalThis.KOREAN_DATA = {
      "en": "7",
      "rom": "chil",
      "hint": "",
+     "ja": "",
+     "hintJa": "",
      "accept": []
     },
     {
@@ -68,6 +85,8 @@ globalThis.KOREAN_DATA = {
      "en": "8",
      "rom": "pal",
      "hint": "",
+     "ja": "",
+     "hintJa": "",
      "accept": []
     },
     {
@@ -75,6 +94,8 @@ globalThis.KOREAN_DATA = {
      "en": "9",
      "rom": "gu",
      "hint": "",
+     "ja": "",
+     "hintJa": "",
      "accept": []
     },
     {
@@ -82,6 +103,8 @@ globalThis.KOREAN_DATA = {
      "en": "10",
      "rom": "sip",
      "hint": "",
+     "ja": "",
+     "hintJa": "",
      "accept": []
     },
     {
@@ -89,6 +112,8 @@ globalThis.KOREAN_DATA = {
      "en": "11",
      "rom": "sibil",
      "hint": "10 + 1",
+     "ja": "",
+     "hintJa": "",
      "accept": []
     },
     {
@@ -96,6 +121,8 @@ globalThis.KOREAN_DATA = {
      "en": "12",
      "rom": "sibi",
      "hint": "10 + 2",
+     "ja": "",
+     "hintJa": "",
      "accept": []
     },
     {
@@ -103,6 +130,8 @@ globalThis.KOREAN_DATA = {
      "en": "15",
      "rom": "sibo",
      "hint": "10 + 5",
+     "ja": "",
+     "hintJa": "",
      "accept": []
     },
     {
@@ -110,6 +139,8 @@ globalThis.KOREAN_DATA = {
      "en": "16",
      "rom": "simnyuk",
      "hint": "10 + 6. Sounds like 심뉵.",
+     "ja": "",
+     "hintJa": "10 + 6。発音は심뉵。",
      "accept": []
     },
     {
@@ -117,6 +148,8 @@ globalThis.KOREAN_DATA = {
      "en": "20",
      "rom": "isip",
      "hint": "2 × 10",
+     "ja": "",
+     "hintJa": "",
      "accept": []
     },
     {
@@ -124,6 +157,8 @@ globalThis.KOREAN_DATA = {
      "en": "30",
      "rom": "samsip",
      "hint": "3 × 10",
+     "ja": "",
+     "hintJa": "",
      "accept": []
     },
     {
@@ -131,6 +166,8 @@ globalThis.KOREAN_DATA = {
      "en": "40",
      "rom": "sasip",
      "hint": "4 × 10",
+     "ja": "",
+     "hintJa": "",
      "accept": []
     },
     {
@@ -138,6 +175,8 @@ globalThis.KOREAN_DATA = {
      "en": "50",
      "rom": "osip",
      "hint": "5 × 10",
+     "ja": "",
+     "hintJa": "",
      "accept": []
     },
     {
@@ -145,6 +184,8 @@ globalThis.KOREAN_DATA = {
      "en": "60",
      "rom": "yuksip",
      "hint": "6 × 10",
+     "ja": "",
+     "hintJa": "",
      "accept": []
     },
     {
@@ -152,6 +193,8 @@ globalThis.KOREAN_DATA = {
      "en": "70",
      "rom": "chilsip",
      "hint": "7 × 10",
+     "ja": "",
+     "hintJa": "",
      "accept": []
     },
     {
@@ -159,6 +202,8 @@ globalThis.KOREAN_DATA = {
      "en": "80",
      "rom": "palsip",
      "hint": "8 × 10",
+     "ja": "",
+     "hintJa": "",
      "accept": []
     },
     {
@@ -166,6 +211,8 @@ globalThis.KOREAN_DATA = {
      "en": "90",
      "rom": "gusip",
      "hint": "9 × 10",
+     "ja": "",
+     "hintJa": "",
      "accept": []
     },
     {
@@ -173,6 +220,8 @@ globalThis.KOREAN_DATA = {
      "en": "100",
      "rom": "baek",
      "hint": "No 일 in front: 백, not 일백.",
+     "ja": "",
+     "hintJa": "日本語と同じで、일백ではなく백と言います。",
      "accept": []
     },
     {
@@ -180,6 +229,8 @@ globalThis.KOREAN_DATA = {
      "en": "1,000",
      "rom": "cheon",
      "hint": "No 일 in front: 천, not 일천.",
+     "ja": "",
+     "hintJa": "日本語と同じで、일천ではなく천と言います。",
      "accept": []
     },
     {
@@ -187,6 +238,8 @@ globalThis.KOREAN_DATA = {
      "en": "10,000",
      "rom": "man",
      "hint": "Korean groups large numbers by 만 (four zeros).",
+     "ja": "",
+     "hintJa": "日本語の「一万」と違い、普通は일をつけずに만と言います。",
      "accept": []
     },
     {
@@ -194,6 +247,8 @@ globalThis.KOREAN_DATA = {
      "en": "100,000",
      "rom": "simman",
      "hint": "10 × 10,000",
+     "ja": "",
+     "hintJa": "",
      "accept": []
     },
     {
@@ -201,6 +256,8 @@ globalThis.KOREAN_DATA = {
      "en": "1,000,000",
      "rom": "baengman",
      "hint": "100 × 10,000",
+     "ja": "",
+     "hintJa": "",
      "accept": []
     },
     {
@@ -208,6 +265,8 @@ globalThis.KOREAN_DATA = {
      "en": "10,000,000",
      "rom": "cheonman",
      "hint": "1,000 × 10,000",
+     "ja": "",
+     "hintJa": "",
      "accept": []
     },
     {
@@ -215,6 +274,8 @@ globalThis.KOREAN_DATA = {
      "en": "100,000,000",
      "rom": "eok",
      "hint": "Usually said 일억 for exactly 100 million.",
+     "ja": "",
+     "hintJa": "ちょうど1億は、普通일억と言います。",
      "accept": [
       "일억"
      ]
@@ -224,12 +285,15 @@ globalThis.KOREAN_DATA = {
   {
    "id": "native-numbers",
    "name": "Native numbers",
+   "ja": "固有数詞",
    "words": [
     {
      "ko": "하나",
      "en": "1",
      "rom": "hana",
      "hint": "Becomes 한 before a counter.",
+     "ja": "",
+     "hintJa": "助数詞の前では한になります。",
      "accept": []
     },
     {
@@ -237,6 +301,8 @@ globalThis.KOREAN_DATA = {
      "en": "2",
      "rom": "dul",
      "hint": "Becomes 두 before a counter.",
+     "ja": "",
+     "hintJa": "助数詞の前では두になります。",
      "accept": []
     },
     {
@@ -244,6 +310,8 @@ globalThis.KOREAN_DATA = {
      "en": "3",
      "rom": "set",
      "hint": "Becomes 세 before a counter.",
+     "ja": "",
+     "hintJa": "助数詞の前では세になります。",
      "accept": []
     },
     {
@@ -251,6 +319,8 @@ globalThis.KOREAN_DATA = {
      "en": "4",
      "rom": "net",
      "hint": "Becomes 네 before a counter.",
+     "ja": "",
+     "hintJa": "助数詞の前では네になります。",
      "accept": []
     },
     {
@@ -258,6 +328,8 @@ globalThis.KOREAN_DATA = {
      "en": "5",
      "rom": "daseot",
      "hint": "",
+     "ja": "",
+     "hintJa": "",
      "accept": []
     },
     {
@@ -265,6 +337,8 @@ globalThis.KOREAN_DATA = {
      "en": "6",
      "rom": "yeoseot",
      "hint": "",
+     "ja": "",
+     "hintJa": "",
      "accept": []
     },
     {
@@ -272,6 +346,8 @@ globalThis.KOREAN_DATA = {
      "en": "7",
      "rom": "ilgop",
      "hint": "",
+     "ja": "",
+     "hintJa": "",
      "accept": []
     },
     {
@@ -279,6 +355,8 @@ globalThis.KOREAN_DATA = {
      "en": "8",
      "rom": "yeodeol",
      "hint": "The ㅂ in ㄼ is silent.",
+     "ja": "",
+     "hintJa": "パッチムㄼのㅂは発音しません。",
      "accept": []
     },
     {
@@ -286,6 +364,8 @@ globalThis.KOREAN_DATA = {
      "en": "9",
      "rom": "ahop",
      "hint": "",
+     "ja": "",
+     "hintJa": "",
      "accept": []
     },
     {
@@ -293,6 +373,8 @@ globalThis.KOREAN_DATA = {
      "en": "10",
      "rom": "yeol",
      "hint": "",
+     "ja": "",
+     "hintJa": "",
      "accept": []
     },
     {
@@ -300,6 +382,8 @@ globalThis.KOREAN_DATA = {
      "en": "11",
      "rom": "yeolhana",
      "hint": "10 + 1",
+     "ja": "",
+     "hintJa": "",
      "accept": []
     },
     {
@@ -307,6 +391,8 @@ globalThis.KOREAN_DATA = {
      "en": "12",
      "rom": "yeoldul",
      "hint": "10 + 2",
+     "ja": "",
+     "hintJa": "",
      "accept": []
     },
     {
@@ -314,6 +400,8 @@ globalThis.KOREAN_DATA = {
      "en": "13",
      "rom": "yeolset",
      "hint": "10 + 3",
+     "ja": "",
+     "hintJa": "",
      "accept": []
     },
     {
@@ -321,6 +409,8 @@ globalThis.KOREAN_DATA = {
      "en": "14",
      "rom": "yeollet",
      "hint": "10 + 4. Sounds like 열렛.",
+     "ja": "",
+     "hintJa": "10 + 4。発音は열렛。",
      "accept": []
     },
     {
@@ -328,6 +418,8 @@ globalThis.KOREAN_DATA = {
      "en": "15",
      "rom": "yeoldaseot",
      "hint": "10 + 5",
+     "ja": "",
+     "hintJa": "",
      "accept": []
     },
     {
@@ -335,6 +427,8 @@ globalThis.KOREAN_DATA = {
      "en": "16",
      "rom": "yeollyeoseot",
      "hint": "10 + 6. Sounds like 열려섯.",
+     "ja": "",
+     "hintJa": "10 + 6。発音は열려섯。",
      "accept": []
     },
     {
@@ -342,6 +436,8 @@ globalThis.KOREAN_DATA = {
      "en": "17",
      "rom": "yeorilgop",
      "hint": "10 + 7",
+     "ja": "",
+     "hintJa": "",
      "accept": []
     },
     {
@@ -349,6 +445,8 @@ globalThis.KOREAN_DATA = {
      "en": "18",
      "rom": "yeollyeodeol",
      "hint": "10 + 8. Sounds like 열려덜.",
+     "ja": "",
+     "hintJa": "10 + 8。発音は열려덜。",
      "accept": []
     },
     {
@@ -356,6 +454,8 @@ globalThis.KOREAN_DATA = {
      "en": "19",
      "rom": "yeorahop",
      "hint": "10 + 9",
+     "ja": "",
+     "hintJa": "",
      "accept": []
     },
     {
@@ -363,6 +463,8 @@ globalThis.KOREAN_DATA = {
      "en": "20",
      "rom": "seumul",
      "hint": "Becomes 스무 before a counter.",
+     "ja": "",
+     "hintJa": "助数詞の前では스무になります。",
      "accept": []
     },
     {
@@ -370,6 +472,8 @@ globalThis.KOREAN_DATA = {
      "en": "30",
      "rom": "seoreun",
      "hint": "",
+     "ja": "",
+     "hintJa": "",
      "accept": []
     },
     {
@@ -377,6 +481,8 @@ globalThis.KOREAN_DATA = {
      "en": "40",
      "rom": "maheun",
      "hint": "",
+     "ja": "",
+     "hintJa": "",
      "accept": []
     },
     {
@@ -384,6 +490,8 @@ globalThis.KOREAN_DATA = {
      "en": "50",
      "rom": "swin",
      "hint": "",
+     "ja": "",
+     "hintJa": "",
      "accept": []
     },
     {
@@ -391,6 +499,8 @@ globalThis.KOREAN_DATA = {
      "en": "60",
      "rom": "yesun",
      "hint": "",
+     "ja": "",
+     "hintJa": "",
      "accept": []
     },
     {
@@ -398,6 +508,8 @@ globalThis.KOREAN_DATA = {
      "en": "70",
      "rom": "ilheun",
      "hint": "",
+     "ja": "",
+     "hintJa": "",
      "accept": []
     },
     {
@@ -405,6 +517,8 @@ globalThis.KOREAN_DATA = {
      "en": "80",
      "rom": "yeodeun",
      "hint": "",
+     "ja": "",
+     "hintJa": "",
      "accept": []
     },
     {
@@ -412,6 +526,8 @@ globalThis.KOREAN_DATA = {
      "en": "90",
      "rom": "aheun",
      "hint": "",
+     "ja": "",
+     "hintJa": "",
      "accept": []
     },
     {
@@ -419,6 +535,8 @@ globalThis.KOREAN_DATA = {
      "en": "99",
      "rom": "aheunahop",
      "hint": "Native numbers stop at 99. From 100, use 백.",
+     "ja": "",
+     "hintJa": "固有数詞は99まで。100からは백を使います。",
      "accept": []
     }
    ]
@@ -426,12 +544,15 @@ globalThis.KOREAN_DATA = {
   {
    "id": "months",
    "name": "Months",
+   "ja": "月",
    "words": [
     {
      "ko": "일월",
      "en": "January",
      "rom": "irwol",
      "hint": "1 (일) + month (월)",
+     "ja": "1月",
+     "hintJa": "1（일）+ 月（월）",
      "accept": []
     },
     {
@@ -439,6 +560,8 @@ globalThis.KOREAN_DATA = {
      "en": "February",
      "rom": "iwol",
      "hint": "2 (이) + month (월)",
+     "ja": "2月",
+     "hintJa": "2（이）+ 月（월）",
      "accept": []
     },
     {
@@ -446,6 +569,8 @@ globalThis.KOREAN_DATA = {
      "en": "March",
      "rom": "samwol",
      "hint": "3 (삼) + month (월)",
+     "ja": "3月",
+     "hintJa": "3（삼）+ 月（월）",
      "accept": []
     },
     {
@@ -453,6 +578,8 @@ globalThis.KOREAN_DATA = {
      "en": "April",
      "rom": "sawol",
      "hint": "4 (사) + month (월)",
+     "ja": "4月",
+     "hintJa": "4（사）+ 月（월）",
      "accept": []
     },
     {
@@ -460,6 +587,8 @@ globalThis.KOREAN_DATA = {
      "en": "May",
      "rom": "owol",
      "hint": "5 (오) + month (월)",
+     "ja": "5月",
+     "hintJa": "5（오）+ 月（월）",
      "accept": []
     },
     {
@@ -467,6 +596,8 @@ globalThis.KOREAN_DATA = {
      "en": "June",
      "rom": "yuwol",
      "hint": "Irregular: 육 loses its ㄱ, so 유월, not 육월.",
+     "ja": "6月",
+     "hintJa": "不規則です。육のㄱが落ちるので、육월ではなく유월。",
      "accept": []
     },
     {
@@ -474,6 +605,8 @@ globalThis.KOREAN_DATA = {
      "en": "July",
      "rom": "chirwol",
      "hint": "7 (칠) + month (월)",
+     "ja": "7月",
+     "hintJa": "7（칠）+ 月（월）",
      "accept": []
     },
     {
@@ -481,6 +614,8 @@ globalThis.KOREAN_DATA = {
      "en": "August",
      "rom": "parwol",
      "hint": "8 (팔) + month (월)",
+     "ja": "8月",
+     "hintJa": "8（팔）+ 月（월）",
      "accept": []
     },
     {
@@ -488,6 +623,8 @@ globalThis.KOREAN_DATA = {
      "en": "September",
      "rom": "guwol",
      "hint": "9 (구) + month (월)",
+     "ja": "9月",
+     "hintJa": "9（구）+ 月（월）",
      "accept": []
     },
     {
@@ -495,6 +632,8 @@ globalThis.KOREAN_DATA = {
      "en": "October",
      "rom": "siwol",
      "hint": "Irregular: 십 loses its ㅂ, so 시월, not 십월.",
+     "ja": "10月",
+     "hintJa": "不規則です。십のㅂが落ちるので、십월ではなく시월。",
      "accept": []
     },
     {
@@ -502,6 +641,8 @@ globalThis.KOREAN_DATA = {
      "en": "November",
      "rom": "sibirwol",
      "hint": "11 (십일) + month (월)",
+     "ja": "11月",
+     "hintJa": "11（십일）+ 月（월）",
      "accept": []
     },
     {
@@ -509,6 +650,8 @@ globalThis.KOREAN_DATA = {
      "en": "December",
      "rom": "sibiwol",
      "hint": "12 (십이) + month (월)",
+     "ja": "12月",
+     "hintJa": "12（십이）+ 月（월）",
      "accept": []
     }
    ]
@@ -516,12 +659,15 @@ globalThis.KOREAN_DATA = {
   {
    "id": "days-of-the-week",
    "name": "Days of the week",
+   "ja": "曜日",
    "words": [
     {
      "ko": "월요일",
      "en": "Monday",
      "rom": "woryoil",
      "hint": "월 (月) is the moon.",
+     "ja": "月曜日",
+     "hintJa": "월は漢字の「月」、요일は「曜日」です。",
      "accept": []
     },
     {
@@ -529,6 +675,8 @@ globalThis.KOREAN_DATA = {
      "en": "Tuesday",
      "rom": "hwayoil",
      "hint": "화 (火) is fire.",
+     "ja": "火曜日",
+     "hintJa": "화は漢字の「火」、요일は「曜日」です。",
      "accept": []
     },
     {
@@ -536,6 +684,8 @@ globalThis.KOREAN_DATA = {
      "en": "Wednesday",
      "rom": "suyoil",
      "hint": "수 (水) is water.",
+     "ja": "水曜日",
+     "hintJa": "수は漢字の「水」、요일は「曜日」です。",
      "accept": []
     },
     {
@@ -543,6 +693,8 @@ globalThis.KOREAN_DATA = {
      "en": "Thursday",
      "rom": "mogyoil",
      "hint": "목 (木) is tree or wood.",
+     "ja": "木曜日",
+     "hintJa": "목は漢字の「木」、요일は「曜日」です。",
      "accept": []
     },
     {
@@ -550,6 +702,8 @@ globalThis.KOREAN_DATA = {
      "en": "Friday",
      "rom": "geumyoil",
      "hint": "금 (金) is gold or metal.",
+     "ja": "金曜日",
+     "hintJa": "금は漢字の「金」、요일は「曜日」です。",
      "accept": []
     },
     {
@@ -557,6 +711,8 @@ globalThis.KOREAN_DATA = {
      "en": "Saturday",
      "rom": "toyoil",
      "hint": "토 (土) is earth.",
+     "ja": "土曜日",
+     "hintJa": "토は漢字の「土」、요일は「曜日」です。",
      "accept": []
     },
     {
@@ -564,6 +720,8 @@ globalThis.KOREAN_DATA = {
      "en": "Sunday",
      "rom": "iryoil",
      "hint": "일 (日) is the sun.",
+     "ja": "日曜日",
+     "hintJa": "일は漢字の「日」、요일は「曜日」です。",
      "accept": []
     }
    ]
@@ -581,7 +739,10 @@ globalThis.KOREAN_DATA = {
    "max": 12,
    "step": 1,
    "picture": "🍎",
-   "hint": "The all-purpose counter for objects."
+   "hint": "The all-purpose counter for objects.",
+   "ja": "物（～個）",
+   "phraseJa": "りんご{n}個",
+   "hintJa": "物を数えるとき、いちばん広く使えます。"
   },
   {
    "ko": "명",
@@ -594,7 +755,10 @@ globalThis.KOREAN_DATA = {
    "max": 12,
    "step": 1,
    "picture": "🧑",
-   "hint": "Neutral. Use 분 to be respectful."
+   "hint": "Neutral. Use 분 to be respectful.",
+   "ja": "人（～人）",
+   "phraseJa": "{n}人",
+   "hintJa": "丁寧に言うときは분を使います。"
   },
   {
    "ko": "분",
@@ -607,7 +771,10 @@ globalThis.KOREAN_DATA = {
    "max": 10,
    "step": 1,
    "picture": "🤵",
-   "hint": "The respectful version of 명."
+   "hint": "The respectful version of 명.",
+   "ja": "人（～名様）",
+   "phraseJa": "お客様{n}名",
+   "hintJa": "명の丁寧な言い方です。"
   },
   {
    "ko": "마리",
@@ -620,7 +787,10 @@ globalThis.KOREAN_DATA = {
    "max": 12,
    "step": 1,
    "picture": "🐈",
-   "hint": "Any animal, including fish and birds."
+   "hint": "Any animal, including fish and birds.",
+   "ja": "動物（～匹）",
+   "phraseJa": "猫{n}匹",
+   "hintJa": "魚や鳥、大きな動物にも使います。"
   },
   {
    "ko": "권",
@@ -633,7 +803,10 @@ globalThis.KOREAN_DATA = {
    "max": 12,
    "step": 1,
    "picture": "📕",
-   "hint": "Books, notebooks and magazines."
+   "hint": "Books, notebooks and magazines.",
+   "ja": "本（～冊）",
+   "phraseJa": "本{n}冊",
+   "hintJa": "漢字では「巻」。ノートや雑誌にも使います。"
   },
   {
    "ko": "장",
@@ -646,7 +819,10 @@ globalThis.KOREAN_DATA = {
    "max": 12,
    "step": 1,
    "picture": "🎫",
-   "hint": "Paper, tickets, photos and T-shirts."
+   "hint": "Paper, tickets, photos and T-shirts.",
+   "ja": "薄い物（～枚）",
+   "phraseJa": "チケット{n}枚",
+   "hintJa": "紙、写真、Tシャツなどに使います。"
   },
   {
    "ko": "병",
@@ -659,7 +835,10 @@ globalThis.KOREAN_DATA = {
    "max": 12,
    "step": 1,
    "picture": "🍾",
-   "hint": ""
+   "hint": "",
+   "ja": "瓶（～本）",
+   "phraseJa": "ボトル{n}本",
+   "hintJa": "漢字では「瓶」。"
   },
   {
    "ko": "잔",
@@ -672,7 +851,10 @@ globalThis.KOREAN_DATA = {
    "max": 12,
    "step": 1,
    "picture": "☕",
-   "hint": ""
+   "hint": "",
+   "ja": "飲み物（～杯）",
+   "phraseJa": "コーヒー{n}杯",
+   "hintJa": ""
   },
   {
    "ko": "대",
@@ -685,7 +867,10 @@ globalThis.KOREAN_DATA = {
    "max": 12,
    "step": 1,
    "picture": "🚗",
-   "hint": "Cars, bikes, computers and phones."
+   "hint": "Cars, bikes, computers and phones.",
+   "ja": "車や機械（～台）",
+   "phraseJa": "車{n}台",
+   "hintJa": "漢字では「台」。自転車やパソコンにも使います。"
   },
   {
    "ko": "송이",
@@ -698,7 +883,10 @@ globalThis.KOREAN_DATA = {
    "max": 12,
    "step": 1,
    "picture": "🌷",
-   "hint": "Also bunches of grapes."
+   "hint": "Also bunches of grapes.",
+   "ja": "花（～輪）",
+   "phraseJa": "花{n}輪",
+   "hintJa": "ぶどうの房にも使います。"
   },
   {
    "ko": "그루",
@@ -711,7 +899,10 @@ globalThis.KOREAN_DATA = {
    "max": 12,
    "step": 1,
    "picture": "🌳",
-   "hint": ""
+   "hint": "",
+   "ja": "木（～本）",
+   "phraseJa": "木{n}本",
+   "hintJa": ""
   },
   {
    "ko": "켤레",
@@ -724,7 +915,10 @@ globalThis.KOREAN_DATA = {
    "max": 10,
    "step": 1,
    "picture": "🧦",
-   "hint": ""
+   "hint": "",
+   "ja": "靴や靴下（～足）",
+   "phraseJa": "靴下{n}足",
+   "hintJa": ""
   },
   {
    "ko": "벌",
@@ -737,7 +931,10 @@ globalThis.KOREAN_DATA = {
    "max": 10,
    "step": 1,
    "picture": "👗",
-   "hint": ""
+   "hint": "",
+   "ja": "服（～着）",
+   "phraseJa": "服{n}着",
+   "hintJa": ""
   },
   {
    "ko": "자루",
@@ -750,7 +947,10 @@ globalThis.KOREAN_DATA = {
    "max": 12,
    "step": 1,
    "picture": "✏️",
-   "hint": ""
+   "hint": "",
+   "ja": "ペンや柄の長い物（～本）",
+   "phraseJa": "鉛筆{n}本",
+   "hintJa": ""
   },
   {
    "ko": "번",
@@ -763,7 +963,10 @@ globalThis.KOREAN_DATA = {
    "max": 10,
    "step": 1,
    "picture": "",
-   "hint": "With Sino-Korean numbers, 번 means “number” instead: 삼 번 is No. 3."
+   "hint": "With Sino-Korean numbers, 번 means “number” instead: 삼 번 is No. 3.",
+   "ja": "回数（～回）",
+   "phraseJa": "{n}回",
+   "hintJa": "漢数詞と使うと「～番」の意味になります。삼 번は3番です。"
   },
   {
    "ko": "살",
@@ -776,7 +979,10 @@ globalThis.KOREAN_DATA = {
    "max": 60,
    "step": 1,
    "picture": "🎂",
-   "hint": "20 is 스무 살."
+   "hint": "20 is 스무 살.",
+   "ja": "年齢（～歳）",
+   "phraseJa": "{n}歳",
+   "hintJa": "20歳は스무 살です。"
   },
   {
    "ko": "시",
@@ -789,7 +995,10 @@ globalThis.KOREAN_DATA = {
    "max": 12,
    "step": 1,
    "picture": "",
-   "hint": "Hours take native numbers, but minutes take Sino-Korean."
+   "hint": "Hours take native numbers, but minutes take Sino-Korean.",
+   "ja": "時刻（～時）",
+   "phraseJa": "{n}時",
+   "hintJa": "「～時」は固有数詞、「～分」は漢数詞を使います。"
   },
   {
    "ko": "시간",
@@ -802,7 +1011,10 @@ globalThis.KOREAN_DATA = {
    "max": 12,
    "step": 1,
    "picture": "",
-   "hint": "A length of time. 시 is the time on the clock."
+   "hint": "A length of time. 시 is the time on the clock.",
+   "ja": "時間の長さ（～時間）",
+   "phraseJa": "{n}時間",
+   "hintJa": "時刻の「～時」は시です。"
   },
   {
    "ko": "달",
@@ -815,7 +1027,10 @@ globalThis.KOREAN_DATA = {
    "max": 10,
    "step": 1,
    "picture": "",
-   "hint": "한 달 and 일 개월 both mean one month."
+   "hint": "한 달 and 일 개월 both mean one month.",
+   "ja": "月数（～か月、固有数詞）",
+   "phraseJa": "{n}か月（달）",
+   "hintJa": "한 달も일 개월も「1か月」です。"
   },
   {
    "ko": "개월",
@@ -828,7 +1043,10 @@ globalThis.KOREAN_DATA = {
    "max": 12,
    "step": 1,
    "picture": "",
-   "hint": "한 달 and 일 개월 both mean one month."
+   "hint": "한 달 and 일 개월 both mean one month.",
+   "ja": "月数（～か月、漢数詞）",
+   "phraseJa": "{n}か月（개월）",
+   "hintJa": "한 달も일 개월も「1か月」です。"
   },
   {
    "ko": "분",
@@ -841,7 +1059,10 @@ globalThis.KOREAN_DATA = {
    "max": 59,
    "step": 1,
    "picture": "",
-   "hint": "Hours take native numbers, but minutes take Sino-Korean."
+   "hint": "Hours take native numbers, but minutes take Sino-Korean.",
+   "ja": "～分",
+   "phraseJa": "{n}分",
+   "hintJa": "「～時」は固有数詞、「～分」は漢数詞を使います。"
   },
   {
    "ko": "초",
@@ -854,7 +1075,10 @@ globalThis.KOREAN_DATA = {
    "max": 59,
    "step": 1,
    "picture": "",
-   "hint": ""
+   "hint": "",
+   "ja": "～秒",
+   "phraseJa": "{n}秒",
+   "hintJa": ""
   },
   {
    "ko": "일",
@@ -867,7 +1091,10 @@ globalThis.KOREAN_DATA = {
    "max": 31,
    "step": 1,
    "picture": "",
-   "hint": "Used for dates: 삼월 일 일 is March 1."
+   "hint": "Used for dates: 삼월 일 일 is March 1.",
+   "ja": "日付（～日）",
+   "phraseJa": "{n}日（日付）",
+   "hintJa": "3月1日は삼월 일 일です。"
   },
   {
    "ko": "년",
@@ -880,7 +1107,10 @@ globalThis.KOREAN_DATA = {
    "max": 30,
    "step": 1,
    "picture": "",
-   "hint": ""
+   "hint": "",
+   "ja": "年数（～年間）",
+   "phraseJa": "{n}年間",
+   "hintJa": ""
   },
   {
    "ko": "층",
@@ -893,7 +1123,10 @@ globalThis.KOREAN_DATA = {
    "max": 30,
    "step": 1,
    "picture": "",
-   "hint": ""
+   "hint": "",
+   "ja": "建物の階（～階）",
+   "phraseJa": "{n}階",
+   "hintJa": "漢字では「層」。"
   },
   {
    "ko": "원",
@@ -906,7 +1139,10 @@ globalThis.KOREAN_DATA = {
    "max": 50000,
    "step": 500,
    "picture": "💵",
-   "hint": ""
+   "hint": "",
+   "ja": "韓国のお金（ウォン）",
+   "phraseJa": "{n}ウォン",
+   "hintJa": ""
   },
   {
    "ko": "인분",
@@ -919,7 +1155,10 @@ globalThis.KOREAN_DATA = {
    "max": 10,
    "step": 1,
    "picture": "🍲",
-   "hint": "How you order meat at a Korean barbecue."
+   "hint": "How you order meat at a Korean barbecue.",
+   "ja": "料理（～人前）",
+   "phraseJa": "{n}人前",
+   "hintJa": "漢字では「人分」。焼肉店での注文によく使います。"
   }
  ]
 };

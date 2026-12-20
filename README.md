@@ -4,6 +4,8 @@ A static web app for practicing Korean numbers, months, days of the week and cou
 
 To play locally, open `app/index.html` in a browser.
 
+The app is in English and Japanese. It follows the browser's language, and the button on the home page switches. To link straight to one version, add `?lang=ja` or `?lang=en` to the address.
+
 ## Change the words
 
 All the content is in `data/korean-data.xlsx`. Its first sheet explains the columns.
@@ -11,6 +13,8 @@ All the content is in `data/korean-data.xlsx`. Its first sheet explains the colu
 1. Edit the workbook, save it and close it.
 2. Run `python tools/build_data.py` (the first time, run `pip install openpyxl`). It checks the workbook and writes `app/js/data.js`. If a row has a problem, it names the row and changes nothing.
 3. Refresh the app.
+
+Japanese meanings and hints are in the columns headed *Japanese*. Where one is blank, the app shows the English. The app's own buttons and messages are in `app/js/strings.js`.
 
 A new sheet with the same headings as *Months* becomes a new deck. *Bigger numbers* and *Counting things* make up their own questions, the second one from the *Counters* sheet.
 
@@ -48,5 +52,6 @@ Treat the token like a password and don't commit it.
 | `app/js/questions.js` | Decks, question building and wrong answers |
 | `app/js/app.js` | Screens and games |
 | `app/js/art.js` | Card pictures |
+| `app/js/strings.js` | Interface text in both languages |
 | `app/staticwebapp.config.json` | Azure settings: security headers and caching |
 | `tests/` | Run with `node --test "tests/*.test.js"` |

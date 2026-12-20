@@ -1,6 +1,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 require('../app/js/data.js');
+globalThis.TEST_LANG = process.env.TEST_LANG; // see japanese.test.js
+require('../app/js/strings.js');
 require('../app/js/korean.js');
 require('../app/js/questions.js');
 const { Questions: Q, Korean: K } = globalThis;
@@ -49,6 +51,6 @@ test('matching boards have no ambiguous tiles', () => {
     const p = Q.pairs(all, 6);
     assert.equal(p.length, 6);
     assert.equal(new Set(p.map(x => x.ko)).size, 6);
-    assert.equal(new Set(p.map(x => x.en)).size, 6);
+    assert.equal(new Set(p.map(x => x.mean)).size, 6);
   }
 });
