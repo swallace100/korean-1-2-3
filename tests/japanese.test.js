@@ -30,6 +30,10 @@ test('no English reaches a Japanese player', () => {
     const seen = [d.name, q.item.deckName, q.item.mean, q.item.hint, ...q.options.map(o => o.text)].join(' ');
     assert.ok(!/[a-z]{2}/i.test(seen), seen);
   }
+  for (let i = 0; i < 200; i++) for (const s of Q.decks.find(d => d.id === 'dates-and-times').sources) {
+    const { mean, hint } = s.make();
+    assert.ok(!/[a-z]{2}/i.test(mean + hint), mean);
+  }
   for (const d of Q.decks) for (const s of d.fill || []) {
     const { mean, hint } = s.make();
     assert.ok(!/[a-z]{2}/i.test(mean + hint), mean + hint);

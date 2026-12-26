@@ -31,6 +31,9 @@ globalThis.Korean = (() => {
     return TENS[Math.floor(n / 10)] + (SHORT[one] || one);
   }
 
+  // Months join 월 and two lose a sound: 유월 (not 육월), 시월 (not 십월).
+  const month = n => ({ 6: '유월', 10: '시월' })[n] || sino(n) + '월';
+
   const count = (n, system) => system === 'native' ? nativeBefore(n) : sino(n);
 
   // Revised Romanization, following sound changes inside each word.
@@ -89,5 +92,5 @@ globalThis.Korean = (() => {
       .some(g => squash(g) === t);
   }
 
-  return { sino, native, nativeBefore, count, romanize, matches, squash };
+  return { sino, native, nativeBefore, count, month, romanize, matches, squash };
 })();

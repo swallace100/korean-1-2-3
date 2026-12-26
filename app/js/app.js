@@ -10,7 +10,7 @@
   /* ---------- Saved state ---------- */
   const KEY = 'hana-dul-set';
   const FRESH = () => ({
-    boxes: {}, xp: 0, streak: 0, lastDay: '', best: {},
+    boxes: {}, due: {}, xp: 0, streak: 0, lastDay: '', best: {},
     decks: Q.decks.slice(0, 2).map(d => d.id),
     set: { rom: true, length: 10, dir: 'mixed' },
   });
@@ -18,7 +18,7 @@
     const s = FRESH();
     try {
       const old = JSON.parse(localStorage.getItem(KEY)) || {};
-      Object.assign(s, old, { set: { ...s.set, ...old.set } });
+      Object.assign(s, old, { set: { ...s.set, ...old.set }, due: old.due || {} });
     } catch { /* storage blocked or damaged: start fresh */ }
     s.decks = s.decks.filter(id => Q.decks.some(d => d.id === id));
     return s;
@@ -27,10 +27,15 @@
   const day = (back = 0) => { const d = new Date(); d.setDate(d.getDate() - back); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
   const streak = () => [day(), day(1)].includes(save.lastDay) ? save.streak : 0;
   const LEARNED = 3;
+  // Whole days since 1970, by the local calendar, for review dates.
+  const today = () => { const d = new Date(); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
+  // Days until an item comes due again, by its box after the answer: missed ones today, known ones in two weeks.
+  const INTERVAL = [0, 1, 2, 4, 7, 14];
 
   function record(item, right) {
     const box = save.boxes[item.id] ?? 0;
     save.boxes[item.id] = right ? Math.min(5, box + 1) : Math.max(0, box - 2);
+    save.due[item.id] = today() + INTERVAL[save.boxes[item.id]];
     if (right) save.xp += 10;
     if (save.lastDay !== day()) { save.streak = streak() + 1; save.lastDay = day(); }
     store();
@@ -65,9 +70,10 @@
   const bestText = id => id === 'speed' && save.best.speed ? t.bestScore(save.best.speed)
     : id === 'match' && save.best.match ? t.bestTime(save.best.match.toFixed(1)) : '';
 
+  const isDue = s => s.id in save.due && save.due[s.id] <= today();
   const meter = d => {
-    const n = learned(d), total = d.sources.length;
-    return `<span class="bar"><i style="width:${n / total * 100}%"></i></span><small>${t.learned(n, total)}</small>`;
+    const n = learned(d), total = d.sources.length, due = d.endless ? 0 : d.sources.filter(isDue).length;
+    return `<span class="bar"><i style="width:${n / total * 100}%"></i></span><small>${t.learned(n, total)}${due ? `<br><b>${t.dueToday(due)}</b>` : ''}</small>`;
   };
 
   function home() {
@@ -199,7 +205,7 @@
 
   /* ---------- Quiz, Build it, Type it ---------- */
   function round(mode, sources = active(mode), length = save.set.length) {
-    const queue = Q.choose(sources, length, save.boxes).map(source => ({ source, retry: false }));
+    const queue = Q.choose(sources, length, save.boxes, save.due, today()).map(source => ({ source, retry: false }));
     const missed = [];
     let done = 0, firstTry = 0, next = null, answer = null;
     show(`<section class="play">${top('', progress)}<div id="stage"></div><div id="feedback" role="status"></div></section>`);
@@ -293,10 +299,9 @@
 
   /* ---------- Flashcards ---------- */
   function cards() {
-    const sources = active();
-    const total = Math.min(save.set.length, sources.length);
-    const queue = Q.choose(sources, total, save.boxes).map(s => ({ item: s.make(), again: false }));
-    const missed = [];
+    // Every card in the chosen sets, due ones first. A missed card comes back a few cards later, until it's known.
+    const queue = Q.deal(active(), save.due, today()).map(s => ({ item: s.make(), again: false }));
+    const total = queue.length, missed = [], GAP = 3;
     let done = 0, turn, flipped;
     show(`<section class="play">${top('', progress)}<button class="flash" id="flash"></button><div class="row" id="judge"><button class="btn" id="no">${t.stillLearning}</button><button class="btn solid" id="yes">${t.gotIt}</button></div><p class="note keys">${t.cardKeys}</p></section>`);
     $('#quit').onclick = leave;
@@ -315,7 +320,8 @@
       }
       turn = queue.shift(); flipped = false;
       turn.koFirst = save.set.dir === 'mixed' ? Math.random() < .5 : save.set.dir === 'ko-en';
-      $('#count').textContent = t.of(done + 1, total);
+      const repeat = queue.filter(q => q.again).length + (turn.again ? 1 : 0);
+      $('#count').textContent = repeat ? `${t.of(done + 1, total)} · ${t.toRepeat(repeat)}` : t.of(done + 1, total);
       setProgress(done / total);
       draw();
       $('#flash').focus({ preventScroll: true });
@@ -324,7 +330,7 @@
     const judge = right => {
       if (!flipped) return;
       if (!turn.again) { record(turn.item, right); if (!right) missed.push(turn.item); }
-      if (right) done++; else queue.push({ item: turn.item, again: true });
+      if (right) done++; else queue.splice(GAP, 0, { item: turn.item, again: true });
       deal();
     };
     $('#flash').onclick = flip;
@@ -341,7 +347,7 @@
 
   /* ---------- Matching ---------- */
   function match() {
-    const all = Q.pairs(active(), 12, save.boxes);
+    const all = Q.pairs(active(), 12, save.boxes, save.due, today());
     const half = all.length > 6 ? Math.ceil(all.length / 2) : all.length;
     const boards = [all.slice(0, half), all.slice(half)].filter(b => b.length);
     const missed = [], began = performance.now();
@@ -413,7 +419,7 @@
       results({ title: isBest ? t.newScore : t.timeUp, lines: [t.speedLine(score, right, asked)], missed, again: speed });
     }
     function ask() {
-      if (!queue.length) queue = Q.choose(sources, 20, save.boxes);
+      if (!queue.length) queue = Q.choose(sources, 20, save.boxes, save.due, today());
       q = Q.question(queue.shift(), save.set.dir); locked = false;
       $('#stage').innerHTML = `<div class="prompt">${promptFor(q)}</div>${optionList(q)}`;
       $$('.option').forEach((b, n) => b.onclick = () => answer(n));

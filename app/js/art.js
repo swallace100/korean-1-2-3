@@ -19,6 +19,9 @@ globalThis.cardArt = (() => {
     'counters': `<rect width="100" height="120" fill="${W}"/><path d="M0 120V96Q50 84 100 96V120Z" fill="${K}"/>${mum(27, 34, 25)}${mum(77, 28, 17)}<path d="M30 66H86Q84 98 66 100H50Q32 98 30 66Z" fill="${R}"/><ellipse cx="58" cy="66" rx="28" ry="7" fill="${Y}"/><path d="M47 100H69L72 107H44Z" fill="${R}"/>`,
     'counting-things': `<rect width="100" height="120" fill="${Y}"/><circle cx="66" cy="42" r="26" fill="${R}"/><path d="M0 120V98Q30 84 60 98Q82 88 100 98V120Z" fill="${K}"/>${goose(32, 30, 1.05)}${goose(58, 52, 1.2)}${goose(28, 74, .9)}`,
   };
+  ART['dates-and-times'] = `<rect width="100" height="120" fill="${R}"/><circle cx="50" cy="56" r="36" fill="${W}"/>` +
+    Array.from({ length: 12 }, (_, i) => `<rect x="48.5" y="23" width="3" height="${i % 3 ? 5 : 9}" fill="${K}" transform="rotate(${i * 30} 50 56)"/>`).join('') +
+    `<path d="M50 56L50 33" stroke="${K}" stroke-width="5" stroke-linecap="round"/><path d="M50 56L66 64" stroke="${K}" stroke-width="6" stroke-linecap="round"/><circle cx="50" cy="56" r="4.5" fill="${Y}"/><path d="M0 120V104Q50 94 100 104V120Z" fill="${K}"/>`;
   const other = `<rect width="100" height="120" fill="${Y}"/>${blossom(50, 58, 2.6)}${blossom(20, 22, 1)}${blossom(82, 98, 1)}`;
   return id => `<svg viewBox="0 0 100 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${ART[id] || other}</svg>`;
 })();

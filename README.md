@@ -18,7 +18,9 @@ Japanese meanings and hints are in the columns headed *Japanese*. Where one is b
 
 The *TOPIK 1* sheets hold the beginner words, grammar patterns and example sentences. Put `{braces}` around the part of a sentence to hide in Fill in the blank. The words are a starter selection, not an official TOPIK list.
 
-A new sheet with the same headings as *Months* becomes a new deck. *Bigger numbers* and *Counting things* make up their own questions, the second one from the *Counters* sheet.
+A new sheet with the same headings as *Months* becomes a new deck. *Bigger numbers*, *Dates and times* and *Counting things* make up their own questions, the last one from the *Counters* sheet.
+
+Flashcards go through every card in the chosen sets. Each answer schedules when a card is due again, from the same day for a miss to two weeks for a card you keep knowing, and due cards come first.
 
 ## Put it on Azure for free
 

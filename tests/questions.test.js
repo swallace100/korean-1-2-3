@@ -58,6 +58,54 @@ test('rounds have the right length and no back-to-back repeats', () => {
   }
 });
 
+test('dates and times read correctly', () => {
+  const src = Q.decks.find(d => d.id === 'dates-and-times').sources;
+  const make = kind => src.find(s => s.id.endsWith(kind)).make;
+  for (let i = 0; i < 400; i++) {
+    const time = make('time')(), [h, m = 0] = time.mean.match(/\d+/g).map(Number); // 3:05, 3時5分, 3 o'clock
+    assert.equal(time.ko, `${K.nativeBefore(h)} 시${m ? ` ${K.sino(m)} 분` : ''}`);
+    assert.ok(K.matches(time.ko.replace(/ /g, ''), time));
+    const date = make('date')();
+    assert.match(date.ko, /^(유월|시월|[가-힣]+월) [가-힣]+ 일$/);
+    assert.ok(!/육월|십월 /.test(date.ko), date.ko);
+  }
+  const half = { ...make('time')(), ko: '세 시 삼십 분', accept: ['세 시 반'] };
+  assert.ok(K.matches('세시반', half));
+});
+
+test('counting with 월 and 년생', () => {
+  const src = Q.decks.find(d => d.id === 'counting-things').sources;
+  for (let i = 0; i < 300; i++) {
+    const m = src.find(s => s.id.startsWith('counting-things|월|')).make();
+    assert.equal(m.ko, K.month(m.n));
+    const y = src.find(s => s.id.startsWith('counting-things|년생|')).make();
+    assert.match(y.mean, /(19|20)\d\d/);
+    assert.ok(!y.mean.includes(','), y.mean);
+  }
+});
+
+test('generated sets never borrow wrong answers from other sets', () => {
+  for (const d of Q.decks.filter(d => d.endless)) for (const s of d.sources) for (let i = 0; i < 200; i++) for (const dir of ['ko-en', 'en-ko']) {
+    const q = Q.question(s, dir), field = dir === 'ko-en' ? 'mean' : 'ko';
+    const near = new Set([q.item[field], ...q.item.near[field]]);
+    for (const o of q.options) assert.ok(near.has(o.text), `${q.item.ko}: ${o.text}`);
+  }
+});
+
+test('flashcards deal every card once, due ones first', () => {
+  const { sources } = Q.decks.find(d => d.id === 'months');
+  const due = { [sources[5].id]: 100, [sources[2].id]: 90, [sources[7].id]: 999 };
+  for (let i = 0; i < 50; i++) {
+    const order = Q.deal(sources, due, 100);
+    assert.equal(new Set(order).size, 12);
+    assert.equal(order[0], sources[2]);
+    assert.equal(order.at(-1), sources[7]);
+  }
+  // Without saved dates, the order changes from one session to the next.
+  const seen = new Set(Array.from({ length: 20 }, () => Q.deal(sources).map(s => s.id).join()));
+  assert.ok(seen.size > 15);
+});
+
 test('weak items come up more than known ones', () => {
   const { sources } = Q.decks[0];
   const boxes = Object.fromEntries(sources.map((s, i) => [s.id, i ? 5 : 0]));

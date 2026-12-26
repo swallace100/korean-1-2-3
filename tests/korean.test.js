@@ -29,6 +29,11 @@ test('automatic romanization agrees with every hand-written one', () => {
   for (const [ko, rom] of [['같이', 'gachi'], ['깨끗해요', 'kkaekkeutaeyo'], ['좋다', 'jota'], ['많고', 'manko'], ['좋아요', 'joayo'], ['없어요', 'eopseoyo'], ['읽는', 'ingneun'], ['-(으)ㄹ 수 있다', '-(eu)l su itda']]) assert.equal(K.romanize(ko), rom);
 });
 
+test('months join 월, with two irregular', () => {
+  const months = D.decks.find(d => d.id === 'months').words.map(w => w.ko);
+  assert.deepEqual(months, Array.from({ length: 12 }, (_, i) => K.month(i + 1)));
+});
+
 test('typed answers', () => {
   const june = deck('months').find(w => w.en === 'June');
   const nov = deck('months').find(w => w.en === 'November');
